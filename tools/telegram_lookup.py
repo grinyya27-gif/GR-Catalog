@@ -2,12 +2,14 @@
 import base64
 import json
 import re
-import subprocess
 import sys
 import time
 from html.parser import HTMLParser
+from io import BytesIO
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 HANDLE = re.compile(r'[a-z][a-z0-9_]{3,31}')
 UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36'
@@ -84,9 +86,12 @@ def thumbnail(url):
     photo = fetch(url, 1000000, 'image/')
     if not photo.startswith(b'\xff\xd8\xff'):
         raise ValueError('Not JPEG')
-    encoded = subprocess.run(['convert', '-limit', 'memory', '64MiB', '-limit', 'map', '64MiB', '-limit', 'disk', '0',
-                              'jpeg:-', '-thumbnail', '160x160^', '-gravity', 'center', '-extent', '160x160', '-strip',
-                              '-quality', '82', 'jpeg:-'], input=photo, capture_output=True, timeout=7, check=True).stdout
+    with Image.open(BytesIO(photo), formats=['JPEG']) as image:
+        if image.width > 4096 or image.height > 4096:
+            raise ValueError('Avatar dimensions too large')
+        output = BytesIO()
+        ImageOps.fit(image.convert('RGB'), (160, 160), method=Image.Resampling.LANCZOS).save(output, 'JPEG', quality=82)
+        encoded = output.getvalue()
     if not encoded or len(encoded) > 90000:
         raise ValueError('Invalid thumbnail')
     return 'data:image/jpeg;base64,' + base64.b64encode(encoded).decode('ascii')
@@ -94,24 +99,24 @@ def thumbnail(url):
 
 def lookup(handle):
     result = {'handle': handle, 'checkedAt': int(time.time()) * 1000, 'subs': None, 'approximate': False, 'av': ''}
-    found = None
     for path in (f'{handle}?single', f's/{handle}?before=1'):
         try:
             doc = Preview()
             doc.feed(fetch('https://t.me/' + path, 750000, 'text/html').decode('utf-8', 'replace'))
             number = subscribers(doc.parts.get('tgme_page_extra') or doc.parts.get('tgme_header_counter', ''))
-            if number:
-                found = (number, doc.avatar)
+            if not number:
+                continue
+            if result['subs'] is None or (result['approximate'] and not number[1]):
+                result['subs'], result['approximate'] = number
+            if not result['av'] and doc.avatar:
+                try:
+                    result['av'] = thumbnail(doc.avatar)
+                except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError) as error:
+                    print(f'Avatar unavailable ({type(error).__name__})', file=sys.stderr)
+            if result['av'] and not result['approximate']:
                 break
         except (OSError, ValueError):
             continue
-    if found:
-        (result['subs'], result['approximate']), url = found
-        if url:
-            try:
-                result['av'] = thumbnail(url)
-            except (OSError, ValueError, subprocess.SubprocessError):
-                pass
     return result
 
 

@@ -58,7 +58,7 @@
   try{
    const initial=await cached(handle,key);
    if(!current())return;
-   if(!force&&initial&&Date.now()-initial.checkedAt<(initial.subs===null&&!initial.av?180000:allowedAge)){apply(initial,form);return}
+   if(!force&&initial&&Date.now()-initial.checkedAt<(initial.subs===null||!initial.av?180000:allowedAge)){apply(initial,form);return}
    await dispatch(handle,key);
    for(let i=0;i<17;i++){
     await delay(i===0?5500:5000);

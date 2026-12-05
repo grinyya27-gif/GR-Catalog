@@ -13,13 +13,17 @@ jobs:
     timeout-minutes: 3
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install image decoder
+        run: |
+          python3 -m venv "$RUNNER_TEMP/telegram-venv"
+          "$RUNNER_TEMP/telegram-venv/bin/python" -m pip install --no-deps Pillow==12.3.0
       - name: Save public Telegram metadata in a separate branch
         shell: bash
         env:
           CHANNEL: ${{ github.event.client_payload.channel }}
         run: |
           set -euo pipefail
-          python3 tools/telegram_lookup.py "$CHANNEL" > "$RUNNER_TEMP/telegram-result.json"
+          "$RUNNER_TEMP/telegram-venv/bin/python" tools/telegram_lookup.py "$CHANNEL" > "$RUNNER_TEMP/telegram-result.json"
           export GIT_INDEX_FILE="$RUNNER_TEMP/telegram-index"
           export GIT_AUTHOR_NAME='github-actions[bot]' GIT_COMMITTER_NAME='github-actions[bot]'
           export GIT_AUTHOR_EMAIL='41898282+github-actions[bot]@users.noreply.github.com'
