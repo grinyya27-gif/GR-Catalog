@@ -223,8 +223,10 @@ function sha(p){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(p
 function drawProf(){
  var k=Object.keys(sel).filter(function(i){return sel[i]}).length,e=editId?D.filter(function(d){return d.id===editId})[0]:null,h,who=admin?"admin":(me||tgn);
  h='<div class="ava" style="width:96px;height:96px;margin:0 auto"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div><h2 style="margin:14px 0 4px">'+esc(who)+'</h2><div class="sub">'+(admin?'Администратор · ':'')+'Выбрано каналов: '+k+'</div><div class="al">';
- if(!admin&&authMode==="admin"){
-  h+='<div class="bar"><h2>Вход администратора</h2></div><div class="sub">Вставьте ключ GitHub с правом Contents: Read and write только для GR-Catalog. Ключ действует до закрытия или обновления этой страницы и нигде не сохраняется.</div><input class="in" id="admin_key" type="password" placeholder="Ключ GitHub" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ключ GitHub"><div id="admin_msg" class="sub" role="status" style="margin-top:8px"></div><div class="btns"><button class="b fill" data-a="admin_login">Войти</button><button class="b" data-a="m_in">Назад</button></div><div class="btns"><a class="lk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Создать ключ GitHub</a></div>';
+ if(!admin&&authMode==="resume"){
+  h+='<div class="bar"><h2>Вход администратора</h2></div><div class="sub" role="status">Восстанавливаем сохранённый вход…</div>';
+ }else if(!admin&&authMode==="admin"){
+  h+='<div class="bar"><h2>Вход администратора</h2></div><div class="sub">Вставьте ключ GitHub с правом Contents: Read and write только для GR-Catalog. Без галочки вход действует до обновления или закрытия страницы.</div><input class="in" id="admin_key" type="password" placeholder="Ключ GitHub" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ключ GitHub"><label class="ck"><input id="admin_remember" type="checkbox">Запомнить вход на 8 часов на этом устройстве</label><div id="admin_msg" class="sub" role="status" style="margin-top:8px"></div><div class="btns"><button class="b fill" data-a="admin_login">Войти</button><button class="b" data-a="m_in">Назад</button></div><div class="btns"><a class="lk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Создать ключ GitHub</a></div>'+(typeof savedLogin==='function'&&savedLogin()?'<div class="btns"><button class="b" data-a="admin_resume">Повторить сохранённый вход</button></div>':'');
  }else if(!admin&&!me){
   var up=authMode==="up";
   h+='<div class="fm" style="margin-top:22px"><button data-a="m_in" class="'+(up?'':'on')+'">Вход</button><button data-a="m_up" class="'+(up?'on':'')+'">Регистрация</button></div>'+fld("lg","Логин","")+'<input class="in" id="pw" type="password" placeholder="Пароль" autocomplete="off">'+(up?'<input class="in" id="pw2" type="password" placeholder="Повторите пароль" autocomplete="off">':'')+'<div id="le" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="'+(up?'reg':'login')+'">'+(up?'Зарегистрироваться':'Войти')+'</button></div>';
@@ -239,7 +241,7 @@ function drawProf(){
   '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
   '<div id="a_channels">'+channelAdminHtml()+'</div>';
  }
- $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>'}
+ $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>'}
 function channelAdminHtml(){return '<div class="bar"><h2 style="font-size:16px">Каналы ('+(loaded?D.length:"—")+')</h2></div>'+
   D.map(function(d){return'<div class="ar"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div></div></div><div style="display:flex;gap:6px"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'}).join("")}
 function setMe(l){me=l;try{localStorage.setItem("gr_me",l)}catch(e){}}
@@ -275,6 +277,7 @@ function saveCh(){
 $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
  if(a==="login")login();
  else if(a==="admin_login")adminLogin(b);
+ else if(a==="admin_resume")restoreAdmin();
  else if(a==="logout"){if(admin){endAdmin();return}me=null;editId=null;try{localStorage.removeItem("gr_me")}catch(e){}drawProf()}
  else if(a==="m_in"||a==="m_up"||a==="m_admin"){authMode=a==="m_up"?"up":a==="m_admin"?"admin":"in";drawProf()}
  else if(a==="reg")reg();
@@ -294,7 +297,7 @@ function setTab(t){if(t==="pick"&&tab==="pick")pk=null;tab=t;
  $("v-main").style.display=p?"none":"";$("v-prof").style.display=p?"":"none";
  $("h2t").textContent=t==="pick"?"Подборки":"Выберите каналы";$("flt").style.display=t==="pick"?"none":"";drawPk();
  $("cart").style.visibility=p?"hidden":"";$("plus").style.display=t==="cat"?"":"none";$("bn").style.display=t==="cat"?"":"none";if(t==="cat")drawBn();
- if(p){drawProf();}else render()}
+ if(p){if(typeof checkSavedSession!=="function"||checkSavedSession())drawProf();if(typeof restoreAdmin==="function"&&authMode!=="admin")restoreAdmin();}else render()}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
 function pl(c){var a=c%10,b=c%100;return b>10&&b<15?"каналов":a===1?"канал":a>1&&a<5?"канала":"каналов"}
 function drawPk(){var e=$("pks"),on=tab==="pick";
@@ -347,6 +350,6 @@ fillCats();render();
  document.addEventListener("touchend",function(){if(y0===null)return;if(d>80){P.classList.add("sp");P.style.transform="translateY(30px)";setTimeout(function(){location.reload()},400)}else{P.style.opacity=0;P.style.transform="translateY(-50px)"}y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
 </script>
-<script src="./catalog-storage.js?v=1"></script>
+<script src="./catalog-storage.js?v=3"></script>
 </body>
 </html>

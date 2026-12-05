@@ -1,11 +1,43 @@
-/* The repository is the shared source of truth. The owner's key stays in this page's memory. */
+/* Only an explicit opt-in keeps the verified owner key in this browser. */
 const repo = 'grinyya27-gif/GR-Catalog';
 const ownerLogin = repo.split('/')[0].toLowerCase();
 const stateBranch = 'catalog-data';
 const contentsPath = '/repos/' + repo + '/contents/catalog.json';
 const publicData = 'https://raw.githubusercontent.com/' + repo + '/refs/heads/' + stateBranch + '/catalog.json';
+const rememberStorage = 'gr_catalog_admin_v1:'+repo;
+const rememberMs = 8*60*60*1000;
+const expiredLogin = 'Срок сохранённого входа истёк. Войдите снова.';
+const fineGrainedKey = /^github_pat_[A-Za-z0-9_]{20,250}$/;
 var loadError='',busy=false;
 let revision=0,pendingRefresh=null,ownerKey='',loginInFlight=false;
+let activeSaved=null,expiryTimer=null;
+
+function forgetLogin(){
+ try{localStorage.removeItem(rememberStorage)}catch(e){/* Storage is not available. */}
+}
+function savedLogin(){
+ try{
+  const raw=localStorage.getItem(rememberStorage);
+  if(raw===null)return null;
+  const entry=JSON.parse(raw), now=Date.now();
+  if(entry&&typeof entry.key==='string'&&fineGrainedKey.test(entry.key)&&
+     Number.isSafeInteger(entry.until)&&entry.until>now&&entry.until<=now+rememberMs)return entry;
+ }catch(e){/* A bad value or disabled storage is treated as no saved login. */}
+ forgetLogin();return null;
+}
+function sameLogin(a,b){return !!(a&&b&&a.key===b.key&&a.until===b.until)}
+function rememberLogin(key){
+ const entry={key,until:Date.now()+rememberMs};
+ try{localStorage.setItem(rememberStorage,JSON.stringify(entry));return entry}
+ catch(e){return null}
+}
+function checkSavedSession(){
+ if(!activeSaved)return true;
+ if(activeSaved.until<=Date.now()){clearAdmin(expiredLogin,false);savedLogin();return false}
+ if(!sameLogin(activeSaved,savedLogin())){clearAdmin('Сохранённый вход завершён.',false);return false}
+ return true;
+}
+
 
 function readState(value) {
  if (!value || !Number.isSafeInteger(value.revision) || value.revision<1 || !Array.isArray(value.channels)) throw new Error('В GitHub сохранён некорректный список каналов.');
@@ -71,35 +103,69 @@ async function github(path,key,body){
  }catch(e){throw new Error(write?'Нет подтверждения записи. Обновите список и проверьте результат перед повтором.':'Не удалось связаться с GitHub.')}
  const {response:r,data}=result;
  if(!r.ok){
+  const limited=r.status===429||r.headers.get('x-ratelimit-remaining')==='0'||r.headers.has('retry-after')||/rate limit/i.test(data?.message||'');
   const message=r.status===401?'GitHub не принял ключ. Проверьте его или создайте новый.':
    r.status===409||r.status===422?'GitHub не записал изменение. Обновите список и проверьте его перед повтором.':
-   r.status===429||r.headers.get('x-ratelimit-remaining')==='0'?'GitHub ограничил число запросов. Попробуйте позже.':
+   limited?'GitHub ограничил число запросов. Попробуйте позже.':
    r.status===403||r.status===404?'Нет доступа к каталогу. Для ключа выберите GR-Catalog и Contents: Read and write.':
    write?'GitHub не подтвердил запись. Проверьте список перед повтором.':'GitHub не смог загрузить каталог.';
-  const err=new Error(message);err.status=r.status;throw err;
+  const err=new Error(message);err.status=r.status;err.invalidLogin=r.status===401||(!limited&&(r.status===403||r.status===404));throw err;
  }
  return data;
 }
-function clearAdmin(msg){
+function clearAdmin(msg,forget=true){
+ if(forget)forgetLogin();
+ clearTimeout(expiryTimer);expiryTimer=null;activeSaved=null;
  admin=false;ownerKey='';editId=null;delArm=null;avTmp=undefined;authMode=msg?'admin':'in';amsg='';
  if(tab==='prof'){drawProf();if($('admin_msg'))$('admin_msg').textContent=msg||''}
 }
 function endAdmin(){clearAdmin()}
+async function verifyAdmin(key){
+ const who=await github('/user',key);
+ if(!who||typeof who.login!=='string'||who.login.toLowerCase()!==ownerLogin){
+  const error=new Error('Вход разрешён только владельцу '+ownerLogin+'.');error.invalidLogin=true;throw error;
+ }
+ const details=await github('/repos/'+repo,key);
+ if(!details||!details.permissions||!details.permissions.push){
+  const error=new Error('У аккаунта нет доступа на запись в GR-Catalog.');error.invalidLogin=true;throw error;
+ }
+ return readGitState(key);
+}
+function openAdmin(key,state,entry,message=''){
+ ownerKey=key;admin=true;authMode='in';amsg=message;activeSaved=entry;
+ clearTimeout(expiryTimer);
+ if(entry)expiryTimer=setTimeout(checkSavedSession,Math.max(0,entry.until-Date.now()));
+ showState(state);
+ if(tab==='prof')drawProf();
+}
 async function adminLogin(btn){
- const msg=$('admin_msg'),input=$('admin_key'),key=input.value.trim();
+ const msg=$('admin_msg'),input=$('admin_key'),key=input.value.trim(),wanted=$('admin_remember').checked;
  if(loginInFlight)return;
- if(!/^github_pat_[A-Za-z0-9_]{20,250}$/.test(key)){msg.textContent='Вставьте fine-grained ключ GitHub (начинается с github_pat_).';return}
+ if(!fineGrainedKey.test(key)){msg.textContent='Вставьте fine-grained ключ GitHub (начинается с github_pat_).';return}
  loginInFlight=true;btn.disabled=true;msg.textContent='Проверяем доступ…';
  try{
-  const who=await github('/user',key);
-  if(!who||typeof who.login!=='string'||who.login.toLowerCase()!==ownerLogin)throw new Error('Вход разрешён только владельцу '+ownerLogin+'.');
-  const details=await github('/repos/'+repo,key);
-  if(!details||!details.permissions||!details.permissions.push)throw new Error('У аккаунта нет доступа на запись в GR-Catalog.');
-  const data=await readGitState(key);
+  const {state}=await verifyAdmin(key);
   if($('admin_msg')!==msg)return;
-  ownerKey=key;admin=true;authMode='in';input.value='';showState(data.state);drawProf();
+  input.value='';
+  if(!wanted)forgetLogin();
+  const entry=wanted?rememberLogin(key):null;
+  openAdmin(key,state,entry,wanted&&!entry?'Этот браузер не смог запомнить вход. Он действует до закрытия страницы.':'');
  }catch(e){if($('admin_msg')===msg)msg.textContent=e.message}
  finally{btn.disabled=false;loginInFlight=false}
+}
+async function restoreAdmin(){
+ if(admin||loginInFlight)return;
+ const saved=savedLogin();
+ if(!saved)return;
+ loginInFlight=true;authMode='resume';if(tab==='prof')drawProf();
+ try{
+  const {state}=await verifyAdmin(saved.key);
+  if(!sameLogin(saved,savedLogin())){clearAdmin('Сохранённый вход завершён. Войдите снова.',false);return}
+  openAdmin(saved.key,state,saved);
+ }catch(e){
+  if(e.invalidLogin&&sameLogin(saved,savedLogin()))forgetLogin();
+  clearAdmin(e.message,false);
+ }finally{loginInFlight=false}
 }
 async function readGitState(key){
  const file=await github(contentsPath+'?ref='+stateBranch,key);
@@ -115,13 +181,13 @@ function encode(bytes){
 }
 function notice(text){amsg=text;if($('a_notice'))$('a_notice').textContent=text}
 async function changeCatalog(edit,success,onSaved){
- if(!admin||!ownerKey||busy)return;
+ if(!admin||!ownerKey||busy||!checkSavedSession())return;
  const key=ownerKey;
  busy=true;notice('Записываем изменения в GitHub…');
  if($('a_msg'))$('a_msg').textContent='';
  try{
   const {sha,state}=await readGitState(key);
-  if(!admin||ownerKey!==key)return;
+  if(!admin||ownerKey!==key||!checkSavedSession())return;
   edit(state.channels);
   state.revision++;
   readState(state);
@@ -135,13 +201,15 @@ async function changeCatalog(edit,success,onSaved){
   if(tab==='prof')drawProf();
  }catch(e){
   if(admin&&ownerKey===key){
-   if(e.status===401)clearAdmin(e.message);
+   if(e.invalidLogin)clearAdmin(e.message);
    else{notice(e.message);refreshCatalog()}
   }
  }finally{busy=false}
 }
-function refreshVisible(){if(!document.hidden)refreshCatalog()}
+function refreshVisible(){if(!document.hidden){checkSavedSession();refreshCatalog()}}
 refreshCatalog();
+savedLogin(); // Discard an expired saved key even if the visitor does not open the profile.
 setInterval(refreshVisible,20000);
 window.addEventListener('focus',refreshVisible);
 document.addEventListener('visibilitychange',refreshVisible);
+window.addEventListener('storage',e=>{if(e.key===rememberStorage||e.key===null)checkSavedSession()});
