@@ -1,5 +1,5 @@
 {
-  "revision": 17,
+  "revision": 18,
   "channels": [
     {
       "id": "7ab09dbc-740e-4ff7-a416-32aabcce2e61",
@@ -7,7 +7,7 @@
       "cat": "Маркетинг",
       "link": "https://t.me/trendstube",
       "subs": 38000,
-      "reach": 200000,
+      "reach": 20000,
       "er": 0,
       "cpm": 75,
       "p": [
