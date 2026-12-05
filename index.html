@@ -122,6 +122,10 @@ html,body{overscroll-behavior-y:none}
 .md.on{display:flex}
 .sheet{background:var(--bg);width:100%;border-radius:24px 24px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px));max-height:92%;overflow:auto}
 .ar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+.ar-info{display:flex;align-items:center;gap:10px;min-width:0;overflow-wrap:anywhere}
+.ar-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;flex-shrink:0}
+.ar-refresh{margin-bottom:10px}.ar-refresh .sub:not(:empty){margin-top:5px}
+.sm:disabled{opacity:.55}
 .sm{padding:7px 12px;border-radius:10px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-weight:600;font-size:12px}
 </style>
 </head>
@@ -243,7 +247,7 @@ function drawProf(){
  }
  $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>'}
 function channelAdminHtml(){return '<div class="bar"><h2 style="font-size:16px">Каналы ('+(loaded?D.length:"—")+')</h2></div>'+
-  D.map(function(d){return'<div class="ar"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div></div></div><div style="display:flex;gap:6px"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'}).join("")}
+  D.map(function(d){return'<div><div class="ar"><div class="ar-info"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div><div class="sub">Подписчиков: '+n(d.subs)+'</div></div></div><div class="ar-actions"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'+(typeof subscriberRefreshHtml==="function"?subscriberRefreshHtml(d):"")+'</div>'}).join("")}
 function setMe(l){me=l;try{localStorage.setItem("gr_me",l)}catch(e){}}
 function login(){var l=val("lg"),p=$("pw").value,er=$("le");
  if(!(window.crypto&&crypto.subtle)){er.textContent="Вход недоступен в этом браузере";return}
@@ -287,6 +291,7 @@ $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)retur
  else if(a==="edit"){editId=b.dataset.i;avTmp=undefined;drawProf();window.scrollTo(0,0)}
  else if(a==="cancel"){editId=null;avTmp=undefined;drawProf()}
  else if(a==="save")saveCh();
+ else if(a==="refresh_subs"&&typeof refreshSubscribers==="function")refreshSubscribers(b.dataset.i);
  else if(a==="del"){var id=b.dataset.i;if(delArm===id){
   changeCatalog(function(rows){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канала уже нет в общем каталоге.");rows.splice(i,1)},"Канал удалён из общего каталога",function(){delArm=null;delete sel[id];if(editId===id){editId=null;avTmp=undefined}})
  }else{delArm=id;$("a_channels").innerHTML=channelAdminHtml()}}
@@ -350,7 +355,7 @@ fillCats();render();
  document.addEventListener("touchend",function(){if(y0===null)return;if(d>80){P.classList.add("sp");P.style.transform="translateY(30px)";setTimeout(function(){location.reload()},400)}else{P.style.opacity=0;P.style.transform="translateY(-50px)"}y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
 </script>
-<script src="./catalog-storage.js?v=3"></script>
-<script src="./telegram-autofill.js?v=3"></script>
+<script src="./catalog-storage.js?v=4"></script>
+<script src="./telegram-autofill.js?v=4"></script>
 </body>
 </html>

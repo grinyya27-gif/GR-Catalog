@@ -7,6 +7,10 @@
  const photoPattern=/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/;
  const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  const allowedAge=8*60*60*1000;
+ const handleOf=value=>publicLink.exec(value.trim())?.[1].toLowerCase()||null;
+ const roundedSubscribers=count=>count>=1000?Math.floor(count/1000)*1000:count;
+ const refreshMessages=new Map();
+ let activeRefresh=null;
  function dataFor(input){
   if(!forms.has(input))forms.set(input,{seq:0,timer:null,handle:null,autoName:null,autoSubs:null,autoAv:null,manualName:false,manualSubs:false,manualAv:false});
   return forms.get(input);
@@ -37,13 +41,84 @@
   });
   if(response.status!==204){
    const error=new Error(response.status===401?'GitHub не принял ключ. Войдите заново.':
-    'GitHub не запустил поиск. Поля можно заполнить вручную.');
+    'GitHub не запустил поиск в Telegram.');
    error.status=response.status;throw error;
   }
  }
+ async function requestFresh(handle,key,initial,current){
+  await dispatch(handle,key);
+  for(let i=0;i<17;i++){
+   if(!current())return null;
+   await delay(i===0?5500:5000);
+   if(!current())return null;
+   const entry=await cached(handle,key);
+   if(entry?.hasTitle&&(!initial||entry.checkedAt>initial.checkedAt)&&current())return entry;
+  }
+  return null;
+ }
+ function refreshLabel(id){return activeRefresh?.id===id?'Обновляем…':'Обновить подписчиков'}
+ function syncRefreshButtons(){
+  for(const button of profile.querySelectorAll('[data-a="refresh_subs"]')){
+   button.disabled=!!activeRefresh;
+   button.textContent=refreshLabel(button.dataset.i);
+  }
+ }
+ function refreshNotice(id,handle,text){
+  refreshMessages.set(id,{handle,text});
+  const node=$('subs-status-'+id);
+  if(node&&node.dataset.handle===(handle||''))node.textContent=text;
+ }
+ window.subscriberRefreshHtml=d=>{
+  const handle=handleOf(d.link), id=esc(d.id), status=refreshMessages.get(d.id);
+  return '<div class="ar-refresh"><button class="sm" type="button" data-a="refresh_subs" data-i="'+id+'"'+
+   (activeRefresh?' disabled':'')+'>'+refreshLabel(d.id)+'</button><div class="sub" role="status" id="subs-status-'+id+
+   '" data-handle="'+esc(handle||'')+'">'+(status?.handle===handle?esc(status.text):'')+'</div></div>';
+ };
+ window.resetSubscriberRefresh=()=>{activeRefresh=null;refreshMessages.clear()};
+ window.refreshSubscribers=async id=>{
+  if(!admin||!ownerKey||busy||activeRefresh||!checkSavedSession())return;
+  const channel=D.find(d=>d.id===id);
+  if(!channel)return;
+  const handle=handleOf(channel.link), key=ownerKey;
+  if(!handle){refreshNotice(id,handle,'Нужна публичная ссылка t.me/имя. Для закрытого канала укажите число вручную.');return}
+  const request={id};activeRefresh=request;
+  const current=()=>activeRefresh===request&&admin&&ownerKey===key&&checkSavedSession();
+  const notify=text=>{if(current())refreshNotice(id,handle,text)};
+  syncRefreshButtons();
+  notify('Запрашиваем свежие данные Telegram… Это может занять около минуты.');
+  try{
+   const initial=await cached(handle,key);
+   if(!current())return;
+   const entry=await requestFresh(handle,key,initial,current);
+   if(!current())return;
+   if(!entry){notify('Telegram пока не ответил. Попробуйте ещё раз.');return}
+   if(entry.subs===null){notify('Telegram не показал число подписчиков. Его можно указать вручную.');return}
+   if(busy){notify('Сейчас сохраняется другое изменение. Попробуйте ещё раз.');return}
+   const count=roundedSubscribers(entry.subs);
+   const label=(entry.approximate||count!==entry.subs?'≈ ':'')+n(count);
+   const previous=D.find(d=>d.id===id)?.subs;
+   await changeCatalog(rows=>{
+    if(!current())return false;
+    const row=rows.find(d=>d.id===id);
+    if(!row||handleOf(row.link)!==handle)throw new Error('Канал удалён или ссылка изменилась. Обновление не сохранено.');
+    if(row.subs===count)return false;
+    row.subs=count;
+   },'Проверено в Telegram. Подписчиков: '+label+'.',()=>{
+    if(!current())return;
+    const input=$('a_subs');
+    if(input&&editId===id&&input.value===String(previous))input.value=String(count);
+   },{notify,redrawProfile:false});
+  }catch(e){
+   if(!current())return;
+   if(e.status===401){clearAdmin(e.message);return}
+   notify('Не удалось получить данные Telegram. Попробуйте ещё раз или укажите число вручную.');
+  }finally{
+   if(activeRefresh===request){activeRefresh=null;syncRefreshButtons()}
+  }
+ };
  function apply(entry,form,announce=true){
   const gotName=!!entry.title,gotSubs=entry.subs!==null,gotAv=!!entry.av;
-  const rounded=gotSubs&&entry.subs>=1000?Math.floor(entry.subs/1000)*1000:entry.subs;
+  const rounded=roundedSubscribers(entry.subs);
   if(gotName&&!form.manualName){$('a_name').value=entry.title;form.autoName=entry.title}
   if(gotSubs&&!form.manualSubs){const value=String(rounded);$('a_subs').value=value;form.autoSubs=value}
 
@@ -67,15 +142,10 @@
    if(!current())return;
    if(!force&&initial&&initial.hasTitle&&Date.now()-initial.checkedAt<(initial.subs===null||!initial.av||!initial.title?180000:allowedAge)){apply(initial,form);return}
    if(!force&&initial&&Date.now()-initial.checkedAt<allowedAge)apply(initial,form,false);
-   await dispatch(handle,key);
-   for(let i=0;i<17;i++){
-    await delay(i===0?5500:5000);
-    if(!current())return;
-    const entry=await cached(handle,key);
-    if(!current())return;
-    if(entry&&entry.hasTitle&&(!initial||entry.checkedAt>initial.checkedAt||!initial.hasTitle)){apply(entry,form);return}
-   }
-   if(current())message('Пока нет ответа. Можно повторить поиск или заполнить поля вручную.',true);
+   const entry=await requestFresh(handle,key,initial,current);
+   if(!current())return;
+   if(entry)apply(entry,form);
+   else message('Пока нет ответа. Можно повторить поиск или заполнить поля вручную.',true);
   }catch(e){
    if(!current())return;
    if(e.status===401){clearAdmin(e.message);return}
@@ -84,7 +154,7 @@
  }
  function choose(input,force=false){
   if(!admin||editId||!input)return;
-  const form=dataFor(input), raw=input.value.trim(),match=publicLink.exec(raw),handle=match?match[1].toLowerCase():null;
+  const form=dataFor(input), raw=input.value.trim(),handle=handleOf(raw);
   if(!force&&handle===form.handle){if(!handle)message(raw?'Автоподстановка работает для публичной ссылки t.me/имя.':'');return}
   clearTimeout(form.timer);const seq=++form.seq;
   if(handle!==form.handle){

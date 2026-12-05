@@ -117,6 +117,7 @@ function clearAdmin(msg,forget=true){
  if(forget)forgetLogin();
  clearTimeout(expiryTimer);expiryTimer=null;activeSaved=null;
  admin=false;ownerKey='';editId=null;delArm=null;avTmp=undefined;authMode=msg?'admin':'in';amsg='';
+ if(typeof resetSubscriberRefresh==='function')resetSubscriberRefresh();
  if(tab==='prof'){drawProf();if($('admin_msg'))$('admin_msg').textContent=msg||''}
 }
 function endAdmin(){clearAdmin()}
@@ -180,15 +181,20 @@ function encode(bytes){
  return btoa(raw);
 }
 function notice(text){amsg=text;if($('a_notice'))$('a_notice').textContent=text}
-async function changeCatalog(edit,success,onSaved){
+async function changeCatalog(edit,success,onSaved,{notify=notice,redrawProfile=true}={}){
  if(!admin||!ownerKey||busy||!checkSavedSession())return;
  const key=ownerKey;
- busy=true;notice('Записываем изменения в GitHub…');
- if($('a_msg'))$('a_msg').textContent='';
+ busy=true;notify('Записываем изменения в GitHub…');
+ if(redrawProfile&&$('a_msg'))$('a_msg').textContent='';
  try{
   const {sha,state}=await readGitState(key);
   if(!admin||ownerKey!==key||!checkSavedSession())return;
-  edit(state.channels);
+  if(edit(state.channels)===false){
+   showState(state);
+   if(onSaved)onSaved();
+   notify(success);
+   return;
+  }
   state.revision++;
   readState(state);
   const bytes=new TextEncoder().encode(JSON.stringify(state,null,2)+'\n');
@@ -197,12 +203,12 @@ async function changeCatalog(edit,success,onSaved){
   if(!did||!did.commit||!did.commit.sha)throw new Error('GitHub не подтвердил запись. Обновите список перед повтором.');
   if(!admin||ownerKey!==key){refreshCatalog();return}
   if(onSaved)onSaved();
-  notice(success);showState(state);
-  if(tab==='prof')drawProf();
+  notify(success);showState(state);
+  if(redrawProfile&&tab==='prof')drawProf();
  }catch(e){
   if(admin&&ownerKey===key){
    if(e.invalidLogin)clearAdmin(e.message);
-   else{notice(e.message);refreshCatalog()}
+   else{notify(e.message);refreshCatalog()}
   }
  }finally{busy=false}
 }
