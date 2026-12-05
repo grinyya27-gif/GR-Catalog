@@ -54,10 +54,10 @@ button.b{flex:1;padding:12px;border-radius:12px;font-size:15px;font-weight:600;b
 button.b.fill{background:var(--fg);color:var(--inv)}
 .det{display:none;color:var(--mut);font-size:13px;margin-top:10px}.card.open .det{display:block}
 .empty{text-align:center;color:var(--mut);padding:40px 0}
-.cart{position:fixed;left:12px;right:12px;bottom:calc(98px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--inv);border-radius:16px;padding:12px 14px;display:none;align-items:center;justify-content:space-between;gap:10px;z-index:5}
-.cart.on{display:flex}
-.cart button{background:var(--inv);color:var(--fg);border:0;border-radius:10px;padding:11px 16px;font-weight:700;font-size:15px}
-.cart small{opacity:.7;display:block}
+
+
+
+
 nav{position:fixed;left:14px;right:14px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;background:rgba(245,245,245,.72);background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border:1px solid var(--line);border-radius:38px;padding:6px;box-shadow:0 8px 30px rgba(0,0,0,.18);z-index:6}
 nav button{flex:1;background:none;border:0;border-radius:32px;color:var(--fg);font:600 11px/1 "Montserrat",-apple-system,Arial,sans-serif;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 9px;transition:background .2s}
 nav button svg{width:26px;height:26px}
@@ -143,6 +143,10 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;
 @keyframes orb{from{transform:translate(0,0) scale(1)}to{transform:translate(70vw,-18vh) scale(1.25)}}
 @media (prefers-reduced-motion:reduce){body::after{animation:none}}
 .card{background:var(--glass)}
+.cart{position:fixed;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));width:58px;height:58px;border-radius:50%;border:0;background:var(--fg);color:var(--inv);display:none;place-content:center;z-index:5;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:0}
+.cart.on{display:grid;animation:pop .35s}
+.cart svg{width:26px;height:26px}
+.cb{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--inv);color:var(--fg);border:2px solid var(--fg);font-size:12px;font-weight:700;display:grid;place-content:center;padding:0 5px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -174,10 +178,7 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;
   <button data-tab="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Подборка</button>
   <button data-tab="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Профиль</button>
 </nav>
-<div class="cart" id="cart">
-  <div><b id="cn">0 каналов</b><small id="cs"></small></div>
-  <button id="send">Отправить заявку</button>
-</div>
+<button class="cart" id="cart" aria-label="Корзина"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="cb" id="cb">0</span></button>
 <script>
 // One list powers the admin checkboxes, catalog filter and public collections.
 var CATS=[
@@ -248,7 +249,7 @@ function render(){
   '<div class="btns"><button class="b" data-m="1">Подробнее</button><button class="b fill" data-s="'+esc(d.id)+'">'+(sel[d.id]?'Убрать':'Выбрать')+'</button></div></div>'}).join(""):'<div class="empty">'+(tab==='pick'&&!$('q').value.trim()?'В этой подборке пока нет каналов':D.length?'Ничего не найдено':'Каталог пока пуст')+'</div>');
  cart()}
 function cart(){var it=D.filter(function(d){return sel[d.id]}),t=0;it.forEach(function(d){t+=pr(d)});
- $("cart").classList.toggle("on",it.length>0);$("cn").textContent="Выбрано: "+it.length;$("cs").textContent="~"+n(t)+" ₽ суммарно"}
+ $("cart").classList.toggle("on",it.length>0);$("cb").textContent=it.length}
 $("list").onclick=function(e){
  var t=e.target;if(t.dataset.retry){refreshCatalog();return}var c=t.closest(".card");if(!c)return;
  if(t.dataset.f!==undefined){var a=t.dataset.f.split(":");fmt[a[0]]=+a[1];fo[a[0]]=false;render();return}
@@ -256,11 +257,16 @@ $("list").onclick=function(e){
  if(t.dataset.m!==undefined){c.classList.toggle("open");t.textContent=c.classList.contains("open")?"Скрыть":"Подробнее"}
  else if(t.dataset.s!==undefined){sel[t.dataset.s]=!sel[t.dataset.s];render()}};
 ["q","cat","sort"].forEach(function(i){$(i).oninput=render});
-$("send").onclick=function(){
- var items=D.filter(function(d){return sel[d.id]}),txt="Заявка на размещение:\n"+items.map(function(d){return"• "+d.name+" ("+F[fmt[d.id]||0]+", ~"+n(pr(d))+" ₽)"}).join("\n");
- var tg=window.Telegram&&window.Telegram.WebApp;
- if(tg&&tg.sendData){tg.sendData(JSON.stringify({channels:items.map(function(d){return d.name}),text:txt}))}
- else location.href="mailto:gr.team@mail.ru?subject="+encodeURIComponent("Заявка из каталога")+"&body="+encodeURIComponent(txt)};
+function openCart(){var it=D.filter(function(d){return sel[d.id]}),sum=0,rc=0;
+ it.forEach(function(d){sum+=pr(d);rc+=d.reach});
+ if(!it.length){$("md").classList.remove("on");return}
+ var txt="Здравствуйте! Хочу заказать рекламу:\n"+it.map(function(d){return"• "+d.name+" ("+F[fmt[d.id]||0]+", ~"+n(pr(d))+" ₽)"}).join("\n")+"\nИтого: ~"+n(sum)+" ₽\nСуммарный охват: "+n(rc);
+ $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Корзина</b><button class="sm" data-c="1">Закрыть</button></div><div style="margin-top:8px">'+
+ it.map(function(d){return'<div class="ar"><div style="min-width:0"><b>'+esc(d.name)+'</b><div class="sub">'+F[fmt[d.id]||0]+' · охват '+n(d.reach)+'</div></div><div style="display:flex;align-items:center;gap:10px;flex:none"><b>~'+n(pr(d))+' ₽</b><button class="sm" data-rm="'+esc(d.id)+'">×</button></div></div>'}).join("")+
+ '<div class="ar"><span>Суммарный охват</span><b>'+n(rc)+'</b></div><div class="ar"><span>Сумма</span><b style="font-size:18px">~'+n(sum)+' ₽</b></div></div>'+
+ '<a class="wlb" data-ord="1" style="background:var(--fg);color:var(--inv);margin-top:14px;text-align:center" href="https://t.me/agent_gr?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Заказать рекламу</a>';
+ $("md").classList.add("on")}
+$("cart").onclick=openCart;
 var tgn="Гость";
 try{var tg0=window.Telegram.WebApp;tg0.ready();tg0.expand();if(tg0.disableVerticalSwipes)tg0.disableVerticalSwipes();var u=tg0.initDataUnsafe.user;if(u)tgn=u.first_name+(u.last_name?" "+u.last_name:"")}catch(e){}
 function val(i){return $(i).value.trim()}
@@ -370,7 +376,7 @@ function sendReq(){
  $("sheet").innerHTML='<div style="text-align:center;padding:16px 0"><b style="font-size:18px">Письмо готово к отправке</b><div class="sub" style="margin:8px 0 16px">Откройте почтовое приложение и нажмите «Отправить». Администратор проверит заявку.</div><a class="wlb" style="background:var(--fg);color:var(--inv)" href="'+esc(to)+'">Открыть письмо</a><button class="sm" data-c="1" style="margin-top:8px">Закрыть</button></div>';
 }
 $("plus").onclick=openReq;
-$("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.r)sendReq(t)};
+$("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.initData&&tg.openTelegramLink){ev.preventDefault();tg.openTelegramLink(t.href)}}else if(t.dataset.r)sendReq(t)};
 var G1='<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',G2='<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',G3='<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>';
 var BN=[
 {tag:"Реклама",t:"Разместим вашу рекламу в Telegram, ВК и MAX",s:"gr agency · от 1 дня",a:"mail",g:G1},
