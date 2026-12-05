@@ -171,7 +171,7 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;
 .cbar .b{flex:1;padding:14px}
 .cbar a.b{flex:none;padding:14px 18px}
 a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid var(--fg);border-radius:12px;color:var(--fg);font-weight:600;font-size:15px;box-sizing:border-box}
-.cp{padding-top:calc(env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 74px)}
+.cp{padding-top:calc(env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 58px)}
 .back{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--fg);font:inherit;font-weight:700;font-size:14px}
 .back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .hero{position:relative;text-align:center;padding:18px 0 4px;isolation:isolate}
@@ -204,6 +204,9 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 .ms b{display:block;font-size:15px}
 .ms small{color:var(--mut);font-size:10px}
 .note{margin-top:12px;color:var(--mut);font-size:11px;line-height:1.4}
+.cp::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(65% 38% at 12% 0%,var(--glow),transparent 72%),radial-gradient(55% 38% at 100% 42%,var(--glow2),transparent 72%),radial-gradient(75% 42% at 0% 100%,var(--glow),transparent 72%),radial-gradient(var(--dot) 1px,transparent 1.3px) 0 0/24px 24px}
+.cp::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;height:80vw;max-width:520px;max-height:520px;left:-20vw;top:30vh;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%);filter:blur(30px);animation:orb 22s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){.cp::after{animation:none}}
 </style>
 </head>
 <body>
