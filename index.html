@@ -65,6 +65,9 @@ nav button:not(.on){opacity:.75}
 nav button.on{background:rgba(127,127,127,.22)}
 .in{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);font-size:14px;margin-top:8px}
 .al{text-align:left}
+.admin-field{display:block;color:var(--mut);font-size:13px;font-weight:600;margin-top:12px}
+.admin-field .in{display:block;margin-top:4px}
+.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 .hbtns{position:absolute;right:16px;top:41px;display:flex;gap:8px}
 .tg{background:transparent!important;color:var(--fg)!important;border:0!important;text-decoration:none;width:34px;height:34px}
 .plus{width:34px;height:34px;border-radius:50%;border:0;background:var(--fg);color:var(--inv);display:grid;place-content:center;padding:0}
@@ -169,7 +172,7 @@ var PK=[
 ["sport","Спорт",mk(["спорт","фитнес"]),'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],
 ["life","Lifestyle",mk(["красот","еда","путешеств","мода","здоров","лайф"]),'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
 ["hot","Горячие предложения",function(r){return r.filter(function(d){return d.hot>0})},'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/>']];
-var F=["1/24","2/48","3/Месяц"],fmt=Object.create(null),fo=Object.create(null),pk=null,tab="cat",sel=Object.create(null),editId=null,delArm=null,admin=false,me=null,authMode="in",amsg="",$=function(i){return document.getElementById(i)};
+var F=["1/24","2/48","3/Месяц"],fmt=Object.create(null),fo=Object.create(null),pk=null,tab="cat",sel=Object.create(null),editId=null,editBase=null,delArm=null,delBase=null,admin=false,me=null,authMode="in",amsg="",$=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var n=function(x){return Number(x).toLocaleString("ru-RU")};
 var D=[],loaded=false,networkError=false;
@@ -219,12 +222,13 @@ try{var tg0=window.Telegram.WebApp;tg0.ready();tg0.expand();if(tg0.disableVertic
 function val(i){return $(i).value.trim()}
 function num(i){var x=parseFloat(val(i).replace(",",".").replace(/\s/g,""));return isNaN(x)?0:x}
 function fld(id,ph,v){return'<input class="in" id="'+id+'" placeholder="'+ph+'" value="'+esc(v==null?"":v)+'">'}
+function adminField(id,label,v,options){return '<label class="admin-field" for="'+id+'">'+label+'<input class="in" id="'+id+'" value="'+esc(v==null?"":v)+'" '+(options||'')+'></label>'}
 function sha(p){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
 function drawProf(){
- var k=Object.keys(sel).filter(function(i){return sel[i]}).length,e=editId?D.filter(function(d){return d.id===editId})[0]:null,h,who=admin?"admin":(me||tgn);
+ var k=Object.keys(sel).filter(function(i){return sel[i]}).length,e=editBase,h,who=admin?"admin":(me||tgn);
  h='<div class="ava" style="width:96px;height:96px;margin:0 auto"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div><h2 style="margin:14px 0 4px">'+esc(who)+'</h2><div class="sub">'+(admin?'Администратор · ':'')+'Выбрано каналов: '+k+'</div><div class="al">';
  if(!admin&&authMode==="admin"){
-  h+='<div class="bar"><h2>Вход администратора</h2></div><div class="sub">Вставьте ключ GitHub с правом Contents: Read and write только для GR-Catalog. Ключ действует до закрытия или обновления этой страницы и нигде не сохраняется.</div><input class="in" id="admin_key" type="password" placeholder="Ключ GitHub" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ключ GitHub"><div id="admin_msg" class="sub" role="status" style="margin-top:8px"></div><div class="btns"><button class="b fill" data-a="admin_login">Войти</button><button class="b" data-a="m_in">Назад</button></div><div class="btns"><a class="lk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Создать ключ GitHub</a></div>';
+  h+='<div class="bar"><h2>Вход администратора</h2></div><form id="admin_form" method="post"><label class="admin-field" for="admin_username">Логин<input class="in" id="admin_username" name="username" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="64" required></label><label class="admin-field" for="admin_password">Пароль<input class="in" id="admin_password" name="password" type="password" autocomplete="current-password" maxlength="256" required></label><div id="admin_msg" class="sub" role="status" style="margin-top:8px"></div><div class="btns"><button class="b fill" type="submit">Войти</button><button class="b" type="button" data-a="m_in">Назад</button></div></form>';
  }else if(!admin&&!me){
   var up=authMode==="up";
   h+='<div class="fm" style="margin-top:22px"><button data-a="m_in" class="'+(up?'':'on')+'">Вход</button><button data-a="m_up" class="'+(up?'on':'')+'">Регистрация</button></div>'+fld("lg","Логин","")+'<input class="in" id="pw" type="password" placeholder="Пароль" autocomplete="off">'+(up?'<input class="in" id="pw2" type="password" placeholder="Повторите пароль" autocomplete="off">':'')+'<div id="le" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="'+(up?'reg':'login')+'">'+(up?'Зарегистрироваться':'Войти')+'</button></div>';
@@ -234,8 +238,9 @@ function drawProf(){
   e=e||{};var p=e.p||[];
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
   '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':'Новый канал')+'</div>'+
-  avBlock(e)+fld("a_name","Название канала",e.name)+fld("a_link","Ссылка на канал (t.me/…)",e.link)+fld("a_cat","Категория",e.cat)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_er","ER, %",e.er)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
-  fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+
+  avBlock(e)+adminField("a_name","Название канала",e.name,'maxlength="160"')+adminField("a_link","Ссылка на канал (t.me/…)",e.link,'inputmode="url" maxlength="270"')+adminField("a_cat","Категория",e.cat,'maxlength="80"')+
+  '<div class="admin-grid">'+adminField("a_subs","Подписчиков",e.subs,'inputmode="numeric"')+adminField("a_reach","Охват поста",e.reach,'inputmode="numeric"')+adminField("a_er","ER, %",e.er,'inputmode="decimal"')+adminField("a_cpm","CPM, ₽",e.cpm,'inputmode="numeric"')+'</div>'+
+  '<div class="admin-grid">'+adminField("a_p0","Цена 1/24, ₽",p[0],'inputmode="numeric"')+adminField("a_p1","Цена 2/48, ₽",p[1],'inputmode="numeric"')+adminField("a_p2","Цена 3/Месяц, ₽",p[2],'inputmode="numeric"')+adminField("a_hot","Скидка, %",e.hot||"",'inputmode="numeric"')+'</div>'+
   '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
   '<div id="a_channels">'+channelAdminHtml()+'</div>';
  }
@@ -262,31 +267,29 @@ function pickAv(f){var input=$("a_av"),r=new FileReader();r.onload=function(){va
 $("v-prof").addEventListener("change",function(ev){if(ev.target.id==="a_av"&&ev.target.files[0])pickAv(ev.target.files[0])});
 function channelLink(lk){return /^(?:https?:[/][/])?t[.]me[/][A-Za-z0-9_+][A-Za-z0-9_+/-]{2,253}$/i.test(lk)?"https://t.me/"+lk.replace(/^(?:https?:[/][/])?t[.]me[/]/i,""):""}
 function saveCh(){
- var nm=val("a_name"),p0=Math.round(num("a_p0")),old=D.find(function(d){return d.id===editId}),raw=val("a_link"),lk=channelLink(raw);
+ var nm=val("a_name"),p0=Math.round(num("a_p0")),old=editBase,raw=val("a_link"),lk=channelLink(raw);
  if(!nm||p0<=0){$("a_msg").textContent="Укажите название и цену 1/24";return}
  if(!lk&&(raw||!old||old.link)){ $("a_msg").textContent="Укажите ссылку на канал вида t.me/…";return }
  var reach=Math.round(num("a_reach")),cpm=Math.round(num("a_cpm"))||(reach?Math.round(p0/reach*1000):0),id=editId;
- var o={name:nm,cat:val("a_cat")||"Без категории",link:lk,subs:Math.round(num("a_subs")),reach:reach,er:num("a_er"),cpm:cpm,p:[p0,Math.round(num("a_p1"))||Math.round(p0*1.8),Math.round(num("a_p2"))||Math.round(p0*2.5)],hot:Math.min(90,Math.max(0,Math.round(num("a_hot")))),av:avTmp!==undefined?avTmp:((old||{}).av||"")};
- changeCatalog(function(rows){
-  if(id){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канал уже удалён. Обновите список.");rows[i]=Object.assign({id:id},o)}
-  else rows.unshift(Object.assign({id:crypto.randomUUID()},o));
- }, id?"Изменения сохранены в общем каталоге":"Канал добавлен в общий каталог", function(){editId=null;avTmp=undefined});
+ var o={id:id||crypto.randomUUID(),name:nm,cat:val("a_cat")||"Без категории",link:lk,subs:Math.round(num("a_subs")),reach:reach,er:num("a_er"),cpm:cpm,p:[p0,Math.round(num("a_p1"))||Math.round(p0*1.8),Math.round(num("a_p2"))||Math.round(p0*2.5)],hot:Math.min(90,Math.max(0,Math.round(num("a_hot")))),av:avTmp!==undefined?avTmp:((old||{}).av||"")};
+ changeCatalog(id?'PUT':'POST',id,id?{channel:o,previous:old}:{channel:o},
+  id?"Изменения сохранены в общем каталоге":"Канал добавлен в общий каталог",function(){editId=null;editBase=null;avTmp=undefined});
 }
+$("v-prof").addEventListener("submit",function(ev){if(ev.target.id==="admin_form"){ev.preventDefault();adminLogin(ev.target)}});
 $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
  if(a==="login")login();
- else if(a==="admin_login")adminLogin(b);
  else if(a==="logout"){if(admin){endAdmin();return}me=null;editId=null;try{localStorage.removeItem("gr_me")}catch(e){}drawProf()}
  else if(a==="m_in"||a==="m_up"||a==="m_admin"){authMode=a==="m_up"?"up":a==="m_admin"?"admin":"in";drawProf()}
  else if(a==="reg")reg();
  else if(a==="addreq")openReq();
  else if(a==="mail")location.href="mailto:gr.team@mail.ru";
  else if(!admin||busy)return;
- else if(a==="edit"){editId=b.dataset.i;avTmp=undefined;drawProf();window.scrollTo(0,0)}
- else if(a==="cancel"){editId=null;avTmp=undefined;drawProf()}
+ else if(a==="edit"){editId=b.dataset.i;editBase=D.find(function(d){return d.id===editId});avTmp=undefined;drawProf();window.scrollTo(0,0)}
+ else if(a==="cancel"){editId=null;editBase=null;avTmp=undefined;drawProf()}
  else if(a==="save")saveCh();
  else if(a==="del"){var id=b.dataset.i;if(delArm===id){
-  changeCatalog(function(rows){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канала уже нет в общем каталоге.");rows.splice(i,1)},"Канал удалён из общего каталога",function(){delArm=null;delete sel[id];if(editId===id){editId=null;avTmp=undefined}})
- }else{delArm=id;$("a_channels").innerHTML=channelAdminHtml()}}
+  changeCatalog('DELETE',id,{previous:delBase},"Канал удалён из общего каталога",function(){delArm=null;delBase=null;delete sel[id];if(editId===id){editId=null;editBase=null;avTmp=undefined}})
+ }else{delArm=id;delBase=D.find(function(d){return d.id===id});$("a_channels").innerHTML=channelAdminHtml()}}
  else if(a==="avdel"){avTmp="";$("a_pv").innerHTML=avInner("",val("a_name"))}};
 function setTab(t){if(t==="pick"&&tab==="pick")pk=null;tab=t;
  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===t)});
@@ -347,6 +350,6 @@ fillCats();render();
  document.addEventListener("touchend",function(){if(y0===null)return;if(d>80){P.classList.add("sp");P.style.transform="translateY(30px)";setTimeout(function(){location.reload()},400)}else{P.style.opacity=0;P.style.transform="translateY(-50px)"}y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
 </script>
-<script src="./catalog-storage.js?v=1"></script>
+<script src="./catalog-storage.js?v=2"></script>
 </body>
 </html>
