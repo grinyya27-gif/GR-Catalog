@@ -134,6 +134,15 @@ html,body{overscroll-behavior-y:none}
 .ar-refresh{margin-bottom:10px}.ar-refresh .sub:not(:empty){margin-top:5px}
 .sm:disabled{opacity:.55}
 .sm{padding:7px 12px;border-radius:10px;border:1px solid var(--fg);background:transparent;color:var(--fg);font-weight:600;font-size:12px}
+
+:root{--glow:rgba(0,0,0,.06);--glow2:rgba(0,0,0,.04);--dot:rgba(0,0,0,.09);--glass:rgba(255,255,255,.72)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--glow:rgba(255,255,255,.13);--glow2:rgba(170,175,190,.10);--dot:rgba(255,255,255,.07);--glass:rgba(16,16,18,.62)}}
+:root[data-theme="dark"]{--glow:rgba(255,255,255,.13);--glow2:rgba(170,175,190,.10);--dot:rgba(255,255,255,.07);--glass:rgba(16,16,18,.62)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(65% 38% at 12% 0%,var(--glow),transparent 72%),radial-gradient(55% 38% at 100% 42%,var(--glow2),transparent 72%),radial-gradient(75% 42% at 0% 100%,var(--glow),transparent 72%),radial-gradient(var(--dot) 1px,transparent 1.3px) 0 0/24px 24px}
+body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;height:80vw;max-width:520px;max-height:520px;left:-20vw;top:30vh;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 68%);filter:blur(30px);animation:orb 22s ease-in-out infinite alternate}
+@keyframes orb{from{transform:translate(0,0) scale(1)}to{transform:translate(70vw,-18vh) scale(1.25)}}
+@media (prefers-reduced-motion:reduce){body::after{animation:none}}
+.card{background:var(--glass)}
 </style>
 </head>
 <body>
