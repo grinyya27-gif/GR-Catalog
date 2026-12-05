@@ -236,7 +236,7 @@ function drawProf(){
   e=e||{};var p=e.p||[];
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
   '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':'Новый канал')+'</div>'+
-  avBlock(e)+fld("a_name","Название канала",e.name)+fld("a_link","Ссылка на канал (t.me/…)",e.link)+fld("a_cat","Категория",e.cat)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_er","ER, %",e.er)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
+  avBlock(e)+fld("a_name","Название канала",e.name)+fld("a_link","Ссылка на канал (t.me/…)",e.link)+(editId?'':'<div id="a_lookup" class="sub" role="status" style="margin-top:5px"></div><button id="a_lookup_retry" class="sm" type="button" style="margin-top:5px" hidden>Повторить поиск в Telegram</button>')+fld("a_cat","Категория",e.cat)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_er","ER, %",e.er)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
   fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+
   '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
   '<div id="a_channels">'+channelAdminHtml()+'</div>';
@@ -264,7 +264,7 @@ function pickAv(f){var input=$("a_av"),r=new FileReader();r.onload=function(){va
 $("v-prof").addEventListener("change",function(ev){if(ev.target.id==="a_av"&&ev.target.files[0])pickAv(ev.target.files[0])});
 function channelLink(lk){return /^(?:https?:[/][/])?t[.]me[/][A-Za-z0-9_+][A-Za-z0-9_+/-]{2,253}$/i.test(lk)?"https://t.me/"+lk.replace(/^(?:https?:[/][/])?t[.]me[/]/i,""):""}
 function saveCh(){
- var nm=val("a_name"),p0=Math.round(num("a_p0")),old=D.find(function(d){return d.id===editId}),raw=val("a_link"),lk=channelLink(raw);
+ var nm=val("a_name"),p0=Math.round(num("a_p0")),old=D.find(function(d){return d.id===editId}),raw=val("a_link"),lk=channelLink(raw)||channelLink(raw.replace(/(t[.]me[/](?:s[/])?[A-Za-z][A-Za-z0-9_]{3,31})(?:[/][0-9]+)?[/]?[?#][^\s]*$/i,"$1"));
  if(!nm||p0<=0){$("a_msg").textContent="Укажите название и цену 1/24";return}
  if(!lk&&(raw||!old||old.link)){ $("a_msg").textContent="Укажите ссылку на канал вида t.me/…";return }
  var reach=Math.round(num("a_reach")),cpm=Math.round(num("a_cpm"))||(reach?Math.round(p0/reach*1000):0),id=editId;
@@ -351,5 +351,6 @@ fillCats();render();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
 </script>
 <script src="./catalog-storage.js?v=3"></script>
+<script src="./telegram-autofill.js?v=1"></script>
 </body>
 </html>
