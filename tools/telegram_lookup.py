@@ -36,11 +36,15 @@ class Preview(HTMLParser):
         super().__init__()
         self.parts = {}
         self.avatar = ''
+        self.title = ''
         self.in_avatar = False
         self.capture = ''
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'meta' and attrs.get('property') == 'og:title' and attrs.get('content'):
+            title = ' '.join(attrs['content'].split())
+            self.title = title.encode('utf-16-le')[:320].decode('utf-16-le', 'ignore').strip()
         classes = set(attrs.get('class', '').split())
         wanted = classes & {'tgme_page_extra', 'tgme_header_counter'}
         if wanted:
@@ -98,7 +102,7 @@ def thumbnail(url):
 
 
 def lookup(handle):
-    result = {'handle': handle, 'checkedAt': int(time.time()) * 1000, 'subs': None, 'approximate': False, 'av': ''}
+    result = {'handle': handle, 'checkedAt': int(time.time()) * 1000, 'subs': None, 'approximate': False, 'av': '', 'title': ''}
     for path in (f'{handle}?single', f's/{handle}?before=1'):
         try:
             doc = Preview()
@@ -106,6 +110,8 @@ def lookup(handle):
             number = subscribers(doc.parts.get('tgme_page_extra') or doc.parts.get('tgme_header_counter', ''))
             if not number:
                 continue
+            if doc.title and not result['title']:
+                result['title'] = doc.title
             if result['subs'] is None or (result['approximate'] and not number[1]):
                 result['subs'], result['approximate'] = number
             if not result['av'] and doc.avatar:
@@ -113,7 +119,7 @@ def lookup(handle):
                     result['av'] = thumbnail(doc.avatar)
                 except (OSError, ValueError, UnidentifiedImageError, Image.DecompressionBombError) as error:
                     print(f'Avatar unavailable ({type(error).__name__})', file=sys.stderr)
-            if result['av'] and not result['approximate']:
+            if result['av'] and result['title'] and not result['approximate']:
                 break
         except (OSError, ValueError):
             continue
