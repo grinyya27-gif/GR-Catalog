@@ -159,7 +159,6 @@ html,body{overscroll-behavior-y:none}
   <button id="send">Отправить заявку</button>
 </div>
 <script>
-var SEED=[["Кино и сериалы","Кино, сериалы",10740766,91638,0.17,83,0],["КиноКайф","Кино, сериалы",9951187,95609,0.34,50,0],["Рубль в кармане","Финансы",2310400,184200,1.9,420,20],["Мир гаджетов","Технологии",1480200,121300,2.4,310,0],["Мемы на каждый день","Юмор",5420900,402100,0.9,95,15],["Спорт сегодня","Спорт",1960300,167800,3.1,260,0],["Рецепты за 10 минут","Еда",890500,74200,2.7,180,0],["Крипто Инсайд","Крипто",640800,58300,4.2,780,25],["Путешествуй легко","Путешествия",1215600,96400,2.2,340,0],["Бьюти заметки","Красота",730200,51800,3.6,290,0],["Новости 24","Новости",3860100,512400,1.1,130,10],["Бизнес без воды","Бизнес",458900,39200,5.3,640,0],["Халява и скидки","Акции",2750400,29800,0.4,70,30],["Игровой угол","Игры",1580700,140900,2.8,220,35]];
 function mk(w){return function(r){return r.filter(function(d){var c=d.cat.toLowerCase();return w.some(function(x){return c.indexOf(x)>-1})})}}
 var PK=[
 ["mkt","Маркетинговые каналы",mk(["маркетинг","реклам","бизнес","акци"]),'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>'],
@@ -170,15 +169,12 @@ var PK=[
 ["sport","Спорт",mk(["спорт","фитнес"]),'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],
 ["life","Lifestyle",mk(["красот","еда","путешеств","мода","здоров","лайф"]),'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
 ["hot","Горячие предложения",function(r){return r.filter(function(d){return d.hot>0})},'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/>']];
-var F=["1/24","2/48","3/Месяц"],fmt={},fo={},pk=null,tab="cat",sel={},editId=null,delArm=null,admin=false,me=null,authMode="in",amsg="",$=function(i){return document.getElementById(i)};
+var F=["1/24","2/48","3/Месяц"],fmt=Object.create(null),fo=Object.create(null),pk=null,tab="cat",sel=Object.create(null),editId=null,delArm=null,admin=false,me=null,authMode="in",amsg="",$=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var n=function(x){return Number(x).toLocaleString("ru-RU")};
-function seed(){return SEED.map(function(a,i){var p=Math.round(a[3]*a[5]/1000);return{id:"s"+i,name:a[0],cat:a[1],subs:a[2],reach:a[3],er:a[4],cpm:a[5],p:[p,Math.round(p*1.8),Math.round(p*2.5)],hot:a[6]}})}
-var D=seed();
-try{admin=sessionStorage.getItem("gr_adm")==="1"}catch(e){}
+var D=[],loaded=false,networkError=false;
 try{me=localStorage.getItem("gr_me")}catch(e){}
 var U=[];try{U=JSON.parse(localStorage.getItem("gr_users"))||[]}catch(e){}
-function save(){}
 function fillCats(){var v=$("cat").value,cs=[];D.forEach(function(d){if(cs.indexOf(d.cat)<0)cs.push(d.cat)});
  $("cat").innerHTML='<option value="">Все категории</option>'+cs.map(function(c){return'<option>'+esc(c)+'</option>'}).join("");
  $("cat").value=cs.indexOf(v)>-1?v:""}
@@ -193,21 +189,21 @@ function get(){
  r.sort(function(a,b){return s==="cpm"||s==="price"?key(a)-key(b):key(b)-key(a)});
  return r}
 function render(){
- cur=get();$("cnt").textContent=n(cur.length);
- $("list").innerHTML=cur.length?cur.map(function(d){
+ cur=get();$("cnt").textContent=loaded?n(cur.length):"—";
+ $("list").innerHTML=(networkError?'<div class="sub" role="status" style="margin-top:12px">'+esc(loadError)+'</div>':'')+(!loaded?(networkError?'<div class="btns"><button class="b" data-retry="1">Обновить</button></div>':'<div class="empty">Загружаем общий каталог…</div>'):cur.length?cur.map(function(d){
   var f=fmt[d.id]||0;
   return '<div class="card'+(sel[d.id]?' sel':'')+'">'+
   '<div class="top"><div class="ava" style="overflow:hidden">'+avInner(d.av,d.name)+'</div><div><div class="nm">'+esc(d.name)+'</div>'+(/^https:[/][/]/i.test(d.link||"")?'<a class="lk" href="'+esc(d.link)+'" target="_blank" rel="noopener">'+esc(d.link.replace(/^https?:[/][/]/i,""))+'</a>':'')+'<div class="cat">'+esc(d.cat)+'</div></div>'+(d.hot?'<div class="hot">−'+d.hot+'%</div>':'')+'</div>'+
-  '<div class="grid"><div><small>Подписчиков</small><b>'+n(d.subs)+'</b></div><div><small>Охват поста</small><b>'+n(d.reach)+'</b></div><div><small>ER</small><b>'+d.er+'%</b></div></div>'+
-  '<div class="price" data-p="'+d.id+'"><div><small class="sub">За размещение · '+F[f]+'</small><br><b>'+(d.hot?'<s style="color:var(--mut);font-weight:500;font-size:12px">'+n(base(d))+'</s> ':'')+'~'+n(pr(d))+' ₽ ▾</b></div><div class="sub">CPM '+n(d.cpm)+' ₽</div></div>'+
-  (fo[d.id]?'<div class="fm">'+F.map(function(x,i){return'<button data-f="'+d.id+':'+i+'" class="'+(f===i?'on':'')+'">'+x+'</button>'}).join("")+'</div>':'')+
+  '<div class="grid"><div><small>Подписчиков</small><b>'+n(d.subs)+'</b></div><div><small>Охват поста</small><b>'+n(d.reach)+'</b></div><div><small>ER</small><b>'+esc(d.er)+'%</b></div></div>'+
+  '<div class="price" data-p="'+esc(d.id)+'"><div><small class="sub">За размещение · '+F[f]+'</small><br><b>'+(d.hot?'<s style="color:var(--mut);font-weight:500;font-size:12px">'+n(base(d))+'</s> ':'')+'~'+n(pr(d))+' ₽ ▾</b></div><div class="sub">CPM '+n(d.cpm)+' ₽</div></div>'+
+  (fo[d.id]?'<div class="fm">'+F.map(function(x,i){return'<button data-f="'+esc(d.id)+':'+i+'" class="'+(f===i?'on':'')+'">'+x+'</button>'}).join("")+'</div>':'')+
   '<div class="det">Категория: '+esc(d.cat)+'. Цена указана за формат '+F[f]+'.</div>'+
-  '<div class="btns"><button class="b" data-m="1">Подробнее</button><button class="b fill" data-s="'+d.id+'">'+(sel[d.id]?'Убрать':'Выбрать')+'</button></div></div>'}).join(""):'<div class="empty">Ничего не найдено</div>';
+  '<div class="btns"><button class="b" data-m="1">Подробнее</button><button class="b fill" data-s="'+esc(d.id)+'">'+(sel[d.id]?'Убрать':'Выбрать')+'</button></div></div>'}).join(""):'<div class="empty">'+(D.length?'Ничего не найдено':'Каталог пока пуст')+'</div>');
  cart()}
 function cart(){var it=D.filter(function(d){return sel[d.id]}),t=0;it.forEach(function(d){t+=pr(d)});
  $("cart").classList.toggle("on",it.length>0);$("cn").textContent="Выбрано: "+it.length;$("cs").textContent="~"+n(t)+" ₽ суммарно"}
 $("list").onclick=function(e){
- var t=e.target,c=t.closest(".card");if(!c)return;
+ var t=e.target;if(t.dataset.retry){refreshCatalog();return}var c=t.closest(".card");if(!c)return;
  if(t.dataset.f!==undefined){var a=t.dataset.f.split(":");fmt[a[0]]=+a[1];fo[a[0]]=false;render();return}
  var pe=t.closest("[data-p]");if(pe){fo[pe.dataset.p]=!fo[pe.dataset.p];render();return}
  if(t.dataset.m!==undefined){c.classList.toggle("open");t.textContent=c.classList.contains("open")?"Скрыть":"Подробнее"}
@@ -227,29 +223,29 @@ function sha(p){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(p
 function drawProf(){
  var k=Object.keys(sel).filter(function(i){return sel[i]}).length,e=editId?D.filter(function(d){return d.id===editId})[0]:null,h,who=admin?"admin":(me||tgn);
  h='<div class="ava" style="width:96px;height:96px;margin:0 auto"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div><h2 style="margin:14px 0 4px">'+esc(who)+'</h2><div class="sub">'+(admin?'Администратор · ':'')+'Выбрано каналов: '+k+'</div><div class="al">';
- if(!admin&&!me){
+ if(!admin&&authMode==="admin"){
+  h+='<div class="bar"><h2>Вход администратора</h2></div><div class="sub">Вставьте ключ GitHub с правом Contents: Read and write только для GR-Catalog. Ключ действует до закрытия или обновления этой страницы и нигде не сохраняется.</div><input class="in" id="admin_key" type="password" placeholder="Ключ GitHub" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Ключ GitHub"><div id="admin_msg" class="sub" role="status" style="margin-top:8px"></div><div class="btns"><button class="b fill" data-a="admin_login">Войти</button><button class="b" data-a="m_in">Назад</button></div><div class="btns"><a class="lk" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Создать ключ GitHub</a></div>';
+ }else if(!admin&&!me){
   var up=authMode==="up";
   h+='<div class="fm" style="margin-top:22px"><button data-a="m_in" class="'+(up?'':'on')+'">Вход</button><button data-a="m_up" class="'+(up?'on':'')+'">Регистрация</button></div>'+fld("lg","Логин","")+'<input class="in" id="pw" type="password" placeholder="Пароль" autocomplete="off">'+(up?'<input class="in" id="pw2" type="password" placeholder="Повторите пароль" autocomplete="off">':'')+'<div id="le" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="'+(up?'reg':'login')+'">'+(up?'Зарегистрироваться':'Войти')+'</button></div>';
  }else if(!admin){
-  var mine=R.filter(function(r){return r.by===me}).length;
   h+='<div class="btns" style="margin-top:22px"><button class="b fill" data-a="addreq">+ Добавить канал</button></div><div class="sub" style="margin-top:10px">Отправьте свой канал на модерацию</div><div class="btns"><button class="b" data-a="logout">Выйти из аккаунта</button></div>';
  }else{
   e=e||{};var p=e.p||[];
-  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+(CAN?'':'<div class="sub" style="margin-top:8px;color:var(--fg)">⚠ Нет доступа к общему хранилищу, изменения не сохранятся. Откройте страницу под аккаунтом владельца.</div>')+reqHtml()+
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
   '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':'Новый канал')+'</div>'+
   avBlock(e)+fld("a_name","Название канала",e.name)+fld("a_link","Ссылка на канал (t.me/…)",e.link)+fld("a_cat","Категория",e.cat)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_er","ER, %",e.er)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
   fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+
-  '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)">'+amsg+'</div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
-  '<div class="bar"><h2 style="font-size:16px">Каналы ('+D.length+')</h2></div>'+
-  D.map(function(d){return'<div class="ar"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div></div></div><div style="display:flex;gap:6px"><button class="sm" data-a="edit" data-i="'+d.id+'">Изменить</button><button class="sm" data-a="del" data-i="'+d.id+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'}).join("");
+  '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
+  '<div id="a_channels">'+channelAdminHtml()+'</div>';
  }
- amsg="";
- $("v-prof").innerHTML=h+'</div><div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>'}
+ $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>'}
+function channelAdminHtml(){return '<div class="bar"><h2 style="font-size:16px">Каналы ('+(loaded?D.length:"—")+')</h2></div>'+
+  D.map(function(d){return'<div class="ar"><div style="display:flex;align-items:center;gap:10px;min-width:0"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div></div></div><div style="display:flex;gap:6px"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'}).join("")}
 function setMe(l){me=l;try{localStorage.setItem("gr_me",l)}catch(e){}}
 function login(){var l=val("lg"),p=$("pw").value,er=$("le");
  if(!(window.crypto&&crypto.subtle)){er.textContent="Вход недоступен в этом браузере";return}
  sha(p).then(function(h){
-  if(l==="admin"&&h==="e6f9e8ee27ffbbeda887f79b1a17e82212d6dd2809cc49a5415c843a8e984b81"){admin=true;try{sessionStorage.setItem("gr_adm","1")}catch(e){}drawProf();return}
   var u=U.filter(function(x){return x.l.toLowerCase()===l.toLowerCase()&&x.h===h})[0];
   if(u){setMe(u.l);drawProf()}else er.textContent="Неверный логин или пароль"})}
 function reg(){var l=val("lg"),p=$("pw").value,p2=$("pw2").value,er=$("le");
@@ -260,39 +256,45 @@ function reg(){var l=val("lg"),p=$("pw").value,p2=$("pw2").value,er=$("le");
  if(!(window.crypto&&crypto.subtle)){er.textContent="Регистрация недоступна в этом браузере";return}
  sha(p).then(function(h){U.push({l:l,h:h,at:Date.now()});try{localStorage.setItem("gr_users",JSON.stringify(U))}catch(e){}setMe(l);drawProf()})}
 var avTmp;
-function avInner(v,nm){return v?'<img src="'+v+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc(((nm||"?")[0]||"?").toUpperCase())}
+function avInner(v,nm){return /^data:image[/]jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(v||"")?'<img src="'+esc(v)+'" alt="" style="width:100%;height:100%;object-fit:cover">':esc(((nm||"?")[0]||"?").toUpperCase())}
 function avBlock(e){var v=avTmp!==undefined?avTmp:(e.av||"");return'<div style="display:flex;align-items:center;gap:12px;margin-top:10px"><div id="a_pv" class="ava" style="width:56px;height:56px;overflow:hidden;font-size:18px">'+avInner(v,e.name)+'</div><div style="flex:1"><label class="sm" style="display:inline-block;cursor:pointer">Загрузить аватарку<input type="file" accept="image/*" id="a_av" style="display:none"></label> <button class="sm" data-a="avdel" style="margin-left:4px">Убрать</button></div></div>'}
-function pickAv(f){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var c=document.createElement("canvas"),z=160;c.width=c.height=z;var x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);avTmp=c.toDataURL("image/jpeg",.82);$("a_pv").innerHTML=avInner(avTmp,val("a_name"))};im.src=r.result};r.readAsDataURL(f)}
+function pickAv(f){var input=$("a_av"),r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){if($("a_av")!==input)return;var c=document.createElement("canvas"),z=160;c.width=c.height=z;var x=c.getContext("2d"),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);avTmp=c.toDataURL("image/jpeg",.82);$("a_pv").innerHTML=avInner(avTmp,val("a_name"))};im.src=r.result};r.readAsDataURL(f)}
 $("v-prof").addEventListener("change",function(ev){if(ev.target.id==="a_av"&&ev.target.files[0])pickAv(ev.target.files[0])});
-function saveCh(){var nm=val("a_name"),p0=Math.round(num("a_p0"));
- var lk=val("a_link");
- if(!nm||!p0){$("a_msg").textContent="Укажите название и цену 1/24";return}
- if(!/^(https?:[/][/])?t[.]me[/][A-Za-z0-9_+/]{3,}$/i.test(lk)){$("a_msg").textContent="Укажите ссылку на канал вида t.me/…";return}
- var reach=Math.round(num("a_reach")),cpm=Math.round(num("a_cpm"))||(reach?Math.round(p0/reach*1000):0);
- var o={id:editId||"c"+Date.now(),name:nm,cat:val("a_cat")||"Без категории",subs:Math.round(num("a_subs")),reach:reach,er:num("a_er"),cpm:cpm,p:[p0,Math.round(num("a_p1"))||Math.round(p0*1.8),Math.round(num("a_p2"))||Math.round(p0*2.5)],hot:Math.min(90,Math.max(0,Math.round(num("a_hot")))),av:avTmp!==undefined?avTmp:((D.filter(function(d){return d.id===editId})[0]||{}).av||"")};
- o.link=/^https?:[/][/]/i.test(lk)?lk:"https://"+lk;var old=D.filter(function(d){return d.id===editId})[0];o.ts=(old&&old.ts)||Date.now();if(editId){D=D.map(function(d){return d.id===editId?o:d})}else D.unshift(o);dbSet(o);
- amsg=editId?"Изменения сохранены":"Канал добавлен";editId=null;avTmp=undefined;save();fillCats();drawProf();render()}
+function channelLink(lk){return /^(?:https?:[/][/])?t[.]me[/][A-Za-z0-9_+][A-Za-z0-9_+/-]{2,253}$/i.test(lk)?"https://t.me/"+lk.replace(/^(?:https?:[/][/])?t[.]me[/]/i,""):""}
+function saveCh(){
+ var nm=val("a_name"),p0=Math.round(num("a_p0")),old=D.find(function(d){return d.id===editId}),raw=val("a_link"),lk=channelLink(raw);
+ if(!nm||p0<=0){$("a_msg").textContent="Укажите название и цену 1/24";return}
+ if(!lk&&(raw||!old||old.link)){ $("a_msg").textContent="Укажите ссылку на канал вида t.me/…";return }
+ var reach=Math.round(num("a_reach")),cpm=Math.round(num("a_cpm"))||(reach?Math.round(p0/reach*1000):0),id=editId;
+ var o={name:nm,cat:val("a_cat")||"Без категории",link:lk,subs:Math.round(num("a_subs")),reach:reach,er:num("a_er"),cpm:cpm,p:[p0,Math.round(num("a_p1"))||Math.round(p0*1.8),Math.round(num("a_p2"))||Math.round(p0*2.5)],hot:Math.min(90,Math.max(0,Math.round(num("a_hot")))),av:avTmp!==undefined?avTmp:((old||{}).av||"")};
+ changeCatalog(function(rows){
+  if(id){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канал уже удалён. Обновите список.");rows[i]=Object.assign({id:id},o)}
+  else rows.unshift(Object.assign({id:crypto.randomUUID()},o));
+ }, id?"Изменения сохранены в общем каталоге":"Канал добавлен в общий каталог", function(){editId=null;avTmp=undefined});
+}
 $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
  if(a==="login")login();
- else if(a==="logout"){admin=false;me=null;editId=null;try{sessionStorage.removeItem("gr_adm");localStorage.removeItem("gr_me")}catch(e){}drawProf()}
- else if(a==="m_in"||a==="m_up"){authMode=a==="m_up"?"up":"in";drawProf()}
+ else if(a==="admin_login")adminLogin(b);
+ else if(a==="logout"){if(admin){endAdmin();return}me=null;editId=null;try{localStorage.removeItem("gr_me")}catch(e){}drawProf()}
+ else if(a==="m_in"||a==="m_up"||a==="m_admin"){authMode=a==="m_up"?"up":a==="m_admin"?"admin":"in";drawProf()}
  else if(a==="reg")reg();
  else if(a==="addreq")openReq();
+ else if(a==="mail")location.href="mailto:gr.team@mail.ru";
+ else if(!admin||busy)return;
  else if(a==="edit"){editId=b.dataset.i;avTmp=undefined;drawProf();window.scrollTo(0,0)}
  else if(a==="cancel"){editId=null;avTmp=undefined;drawProf()}
  else if(a==="save")saveCh();
- else if(a==="del"){var id=b.dataset.i;if(delArm===id){D=D.filter(function(d){return d.id!==id});delete sel[id];delArm=null;dbDel(id);fillCats();drawProf();render()}else{delArm=id;drawProf()}}
- else if(a==="ok"){var r=R.filter(function(x){return x.id===b.dataset.i})[0];if(r){var o={id:"c"+Date.now(),name:r.name,cat:"Без категории",subs:0,reach:0,er:0,cpm:0,p:r.p||[r.price,Math.round(r.price*1.8),Math.round(r.price*2.5)],hot:0,link:r.link,contact:r.contact};o.ts=Date.now();D.unshift(o);R=R.filter(function(x){return x.id!==r.id});dbSet(o);dbDelReq(r.id);fillCats();editId=o.id;amsg="Заявка принята: заполните данные канала";drawProf();window.scrollTo(0,0);render()}}
- else if(a==="no"){R=R.filter(function(x){return x.id!==b.dataset.i});dbDelReq(b.dataset.i);drawProf()}
- else if(a==="avdel"){avTmp="";$("a_pv").innerHTML=avInner("",val("a_name"))}
- else if(a==="mail")location.href="mailto:gr.team@mail.ru"};
+ else if(a==="del"){var id=b.dataset.i;if(delArm===id){
+  changeCatalog(function(rows){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канала уже нет в общем каталоге.");rows.splice(i,1)},"Канал удалён из общего каталога",function(){delArm=null;delete sel[id];if(editId===id){editId=null;avTmp=undefined}})
+ }else{delArm=id;$("a_channels").innerHTML=channelAdminHtml()}}
+ else if(a==="avdel"){avTmp="";$("a_pv").innerHTML=avInner("",val("a_name"))}};
 function setTab(t){if(t==="pick"&&tab==="pick")pk=null;tab=t;
  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===t)});
  var p=t==="prof";
  $("v-main").style.display=p?"none":"";$("v-prof").style.display=p?"":"none";
  $("h2t").textContent=t==="pick"?"Подборки":"Выберите каналы";$("flt").style.display=t==="pick"?"none":"";drawPk();
  $("cart").style.visibility=p?"hidden":"";$("plus").style.display=t==="cat"?"":"none";$("bn").style.display=t==="cat"?"":"none";if(t==="cat")drawBn();
- if(p)drawProf();else render()}
+ if(p){drawProf();}else render()}
 document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){setTab(b.dataset.tab)}});
 function pl(c){var a=c%10,b=c%100;return b>10&&b<15?"каналов":a===1?"канал":a>1&&a<5?"канала":"каналов"}
 function drawPk(){var e=$("pks"),on=tab==="pick";
@@ -301,29 +303,20 @@ function drawPk(){var e=$("pks"),on=tab==="pick";
  if(!pk)e.innerHTML='<div class="tiles">'+PK.map(function(k){var c=k[2](D).length;return'<button class="tile" data-k="'+k[0]+'"><svg viewBox="0 0 24 24">'+k[3]+'</svg><span><b>'+k[1]+'</b><small>'+c+' '+pl(c)+'</small></span></button>'}).join("")+'</div>';
  else{e.innerHTML='<button class="sm" data-k="" style="margin-top:14px">← Все подборки</button>';$("h2t").textContent=PK.filter(function(k){return k[0]===pk})[0][1]}}
 $("pks").onclick=function(ev){var b=ev.target.closest("[data-k]");if(!b)return;pk=b.dataset.k||null;drawPk();render();window.scrollTo(0,0)};
-var R=[];
-function saveR(){}
-function reqHtml(){if(!R.length)return'<div class="cat" style="margin-top:14px">Заявок на модерацию нет</div>';
- return'<div class="bar" style="margin-top:14px"><h2 style="font-size:16px">Заявки на модерацию ('+R.length+')</h2></div>'+R.map(function(r){var p=r.p||[r.price,Math.round(r.price*1.8),Math.round(r.price*2.5)];return'<div class="ar" style="align-items:flex-start"><div style="min-width:0"><b>'+esc(r.name)+'</b><div class="sub">'+esc(r.contact||"контакт не указан")+(r.by&&r.by!=="гость"?' · аккаунт '+esc(r.by):'')+'</div><div class="sub">1/24: '+n(p[0])+' ₽ · 2/48: '+n(p[1])+' ₽ · 3/Месяц: '+n(p[2])+' ₽</div><div class="sub" style="word-break:break-all"><a href="'+esc(r.link)+'" target="_blank" rel="noopener" style="color:inherit">'+esc(r.link)+'</a></div></div><div style="display:flex;flex-direction:column;gap:6px"><button class="sm" data-a="ok" data-i="'+r.id+'">Принять</button><button class="sm" data-a="no" data-i="'+r.id+'">Отклонить</button></div></div>'}).join("")}
-var ADMIN_TG="";
 function openReq(){
- $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Добавить канал</b><button class="sm" data-c="1">Закрыть</button></div><div class="sub" style="margin-top:4px">Регистрация не нужна. Заявка уйдёт на модерацию</div>'+fld("r_link","Ссылка на канал (t.me/…)","")+fld("r_p0","Цена 1/24, ₽","")+fld("r_p1","Цена 2/48, ₽","")+fld("r_p2","Цена 3/Месяц, ₽","")+fld("r_name","Название (необязательно)","")+fld("r_ct","Ваш контакт @username (необязательно)","")+'<div id="re" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-r="1">Отправить заявку</button></div>';$("md").classList.add("on")}
-function sentOk(){$("sheet").innerHTML='<div style="text-align:center;padding:20px 0"><b style="font-size:18px">Заявка отправлена</b><div class="sub" style="margin:8px 0 16px">Администратор проверит её и добавит канал в каталог</div><button class="b fill" data-c="1" style="width:100%">Готово</button></div>'}
-function sendReq(){var lk=val("r_link"),nm=val("r_name"),ct=val("r_ct"),er=$("re"),p=[0,1,2].map(function(i){return Math.round(parseFloat(val("r_p"+i).replace(",",".").replace(/ /g,"")))});
- if(!/^(https?:[/][/])?t[.]me[/][A-Za-z0-9_+/]{3,}$/i.test(lk)){er.textContent="Вставьте ссылку на канал вида t.me/…";return}
- if(!p.every(function(x){return x>0})){er.textContent="Укажите цену для всех трёх форматов: 1/24, 2/48, 3/Месяц";return}
+ $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Добавить канал</b><button class="sm" data-c="1">Закрыть</button></div><div class="sub" style="margin-top:4px">Регистрация не нужна. Заявку можно отправить по почте</div>'+fld("r_link","Ссылка на канал (t.me/…)","")+fld("r_p0","Цена 1/24, ₽","")+fld("r_p1","Цена 2/48, ₽","")+fld("r_p2","Цена 3/Месяц, ₽","")+fld("r_name","Название (необязательно)","")+fld("r_ct","Ваш контакт @username (необязательно)","")+'<div id="re" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-r="1">Подготовить письмо</button></div>';$("md").classList.add("on")}
+function sendReq(){
+ var lk=channelLink(val("r_link")),nm=val("r_name"),ct=val("r_ct"),er=$("re"),p=[0,1,2].map(function(i){return Math.round(num("r_p"+i))});
+ if(!lk){er.textContent="Вставьте ссылку на канал вида t.me/…";return}
+ if(!p.every(function(x){return x>0&&x<=1e9})){er.textContent="Укажите цену для всех трёх форматов: 1/24, 2/48, 3/Месяц";return}
  if(ct&&!/^@[A-Za-z0-9_]{5,32}$/.test(ct)){er.textContent="Контакт должен начинаться с @, например @username";return}
- lk=/^https?:[/][/]/i.test(lk)?lk:"https://"+lk;
- if(!nm)nm="@"+lk.replace(/^https?:[/][/]t[.]me[/]/i,"").split("/")[0];
- var q={id:"r"+Date.now(),name:nm,link:lk,contact:ct,p:p,by:me||"гость",at:Date.now()};
- var fb=function(){
-  if(!ADMIN_TG){er.textContent="Отправка пока не настроена. Напишите нам через наш канал в Telegram";return}
-  var t="Заявка на добавление канала\nСсылка: "+q.link+"\n1/24: "+n(p[0])+" ₽\n2/48: "+n(p[1])+" ₽\n3/Месяц: "+n(p[2])+" ₽"+(ct?"\nКонтакт: "+ct:"");
-  $("sheet").innerHTML='<div style="text-align:center;padding:16px 0"><b style="font-size:18px">Остался один шаг</b><div class="sub" style="margin:8px 0 16px">Откроется чат с администратором, останется нажать «Отправить»</div><a class="wlb" style="background:var(--fg);color:var(--inv)" href="https://t.me/'+ADMIN_TG+'?text='+encodeURIComponent(t)+'" target="_blank" rel="noopener" data-c="1">Отправить в Telegram</a></div>'};
- if(!DB){fb();return}
- claude.use("user").then(function(us){if(!us)throw 0;return us.id()}).then(function(uid){var ref=DB.doc("requests/"+uid);return ref.get().then(function(sn){var it=(sn.exists&&sn.data().items)||[];it.push(q);return ref.set({items:it})})}).then(sentOk).catch(fb)}
+ if(nm.length>160){er.textContent="Название не длиннее 160 символов";return}
+ var body=["Заявка на добавление канала",nm,lk,"1/24: "+n(p[0])+" ₽","2/48: "+n(p[1])+" ₽","3/Месяц: "+n(p[2])+" ₽",ct].filter(Boolean).join("\n");
+ var to="mailto:gr.team@mail.ru?subject="+encodeURIComponent("Заявка на добавление канала")+"&body="+encodeURIComponent(body);
+ $("sheet").innerHTML='<div style="text-align:center;padding:16px 0"><b style="font-size:18px">Письмо готово к отправке</b><div class="sub" style="margin:8px 0 16px">Откройте почтовое приложение и нажмите «Отправить». Администратор проверит заявку.</div><a class="wlb" style="background:var(--fg);color:var(--inv)" href="'+esc(to)+'">Открыть письмо</a><button class="sm" data-c="1" style="margin-top:8px">Закрыть</button></div>';
+}
 $("plus").onclick=openReq;
-$("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.r)sendReq()};
+$("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.r)sendReq(t)};
 var G1='<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',G2='<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',G3='<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>';
 var BN=[
 {tag:"Реклама",t:"Разместим вашу рекламу в Telegram, ВК и MAX",s:"gr agency · от 1 дня",a:"mail",g:G1},
@@ -353,24 +346,7 @@ fillCats();render();
  document.addEventListener("touchmove",function(e){if(y0===null)return;d=e.touches[0].clientY-y0;if(d>0){P.style.opacity=Math.min(1,d/70);P.style.transform="translateY("+(Math.min(d,110)*.6)+"px) rotate("+(d*3)+"deg)"}else{y0=null;P.style.opacity=0}},{passive:true});
  document.addEventListener("touchend",function(){if(y0===null)return;if(d>80){P.classList.add("sp");P.style.transform="translateY(30px)";setTimeout(function(){location.reload()},400)}else{P.style.opacity=0;P.style.transform="translateY(-50px)"}y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
-var DB=null,CAN=false;
-function fail(){amsg="Не удалось сохранить: нет прав на запись";if(tab==="prof")drawProf()}
-function dbSet(o){if(!DB)return;var x={};for(var k in o)if(k!=="id")x[k]=o[k];DB.doc("channels/"+o.id).set(x).catch(fail)}
-function dbDel(id){if(DB)DB.doc("channels/"+id).delete().catch(fail)}
-var RALL=[];
-function dbDelReq(id){if(!DB)return;var it=RALL.filter(function(x){return x.id===id})[0];if(!it)return;RALL=RALL.filter(function(x){return x.id!==id});var ref=DB.doc("requests/"+it.uid);
- ref.get().then(function(sn){var l=((sn.exists&&sn.data().items)||[]).filter(function(x){return x.id!==id});return ref.set({items:l})}).catch(fail)}
-function idle(){var a=document.activeElement;return!(a&&/INPUT|SELECT/.test(a.tagName))}
-(async function(){try{
- var db=await claude.use("db");if(!db)return;DB=db;
- try{var us=await claude.use("user");if(us)CAN=!!(await us.canEdit())}catch(e){}
- db.collection("channels").onSnapshot(function(sn){if(sn.empty)return;
-  D=sn.docs.map(function(x){var o=Object.assign({},x.data());o.id=x.id;return o}).sort(function(a,b){return(b.ts||0)-(a.ts||0)});
-  fillCats();render();if(tab==="cat")drawBn();if(tab==="pick")drawPk();if(tab==="prof"&&admin&&idle())drawProf()},function(){});
- if(CAN)db.collection("requests").onSnapshot(function(sn){
-  RALL=[];sn.docs.forEach(function(d){((d.data().items)||[]).forEach(function(it){RALL.push(Object.assign({},it,{uid:d.id}))})});RALL.sort(function(a,b){return(b.at||0)-(a.at||0)});R=RALL.slice();
-  if(tab==="prof"&&admin&&idle())drawProf()},function(){});
-}catch(e){}})();
 </script>
+<script src="./catalog-storage.js?v=1"></script>
 </body>
 </html>
