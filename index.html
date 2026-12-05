@@ -147,6 +147,30 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;
 .cart.on{display:grid;animation:pop .35s}
 .cart svg{width:26px;height:26px}
 .cb{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:var(--inv);color:var(--fg);border:2px solid var(--fg);font-size:12px;font-weight:700;display:grid;place-content:center;padding:0 5px;box-sizing:border-box}
+.bds{display:flex;gap:6px;margin-bottom:10px}
+.bds.c{justify-content:center;margin:8px 0}
+.bdg{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.04em}
+.bdg.tp{background:var(--fg);color:var(--inv)}
+.bdg.nw{border:1.5px solid var(--fg);color:var(--fg)}
+.fl{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.card.topc{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg),0 10px 34px rgba(128,128,128,.2)}
+.cp{position:fixed;inset:0;z-index:15;background:var(--bg);overflow:auto;display:none;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 130px;-webkit-overflow-scrolling:touch}
+.cp.on{display:block;animation:fi .25s}
+.cph{text-align:center;margin-top:14px}
+.cph .ava{width:92px;height:92px;margin:0 auto;font-size:34px;overflow:hidden}
+.cph h2{margin:12px 0 4px;font-size:22px;letter-spacing:-.3px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+.cg>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.cg small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
+.cg b{font-size:17px}
+.cd{font-size:14px;line-height:1.55;opacity:.9;margin-top:6px;white-space:pre-wrap;word-break:break-word}
+.fr{width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px;margin-bottom:8px;border-radius:14px;border:1.5px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-weight:600}
+.fr.on{border-color:var(--fg);background:var(--fg);color:var(--inv)}
+.fr s{opacity:.6;font-weight:500;font-size:12px}
+.cbar{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.cbar .b{flex:1;padding:14px}
+.cbar a.b{flex:none;padding:14px 18px}
+a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid var(--fg);border-radius:12px;color:var(--fg);font-weight:600;font-size:15px;box-sizing:border-box}
 </style>
 </head>
 <body>
@@ -173,6 +197,7 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;
 <div class="md" id="md"><div class="sheet" id="sheet"></div></div>
 <div class="wl" id="wl"><div class="wlc"><button class="wlx" data-x="1" aria-label="Закрыть">×</button><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><h3>Наш Telegram-канал</h3><p>Новости рекламного рынка, интересные статьи, кейсы, спецпредложения и многое другое. Будьте в курсе вместе с gr agency.</p><div class="pl"><span>Новости</span><span>Статьи</span><span>Кейсы</span><span>Акции</span></div><a class="wlb" href="https://t.me/GR_Agency" target="_blank" rel="noopener" data-x="1">Перейти в канал</a><button class="wls" data-x="1">Позже</button></div></div>
 <div id="ptr">↓</div>
+<div class="cp" id="cp"></div>
 <nav>
   <button data-tab="cat" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Каталог</button>
   <button data-tab="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Подборка</button>
@@ -232,21 +257,21 @@ var cur=[];
 function get(){
  var q=$("q").value.trim().toLowerCase(),c=$("cat").value,s=$("sort").value;
  var r=D.filter(function(d){return(!q||d.name.toLowerCase().indexOf(q)>-1)&&(tab==="pick"||!c||channelCategories(d).includes(c))});
- if(tab==="pick"){var kk=PK.filter(function(k){return k[0]===pk})[0];return kk?kk[2](r).sort(function(a,b){return b.subs-a.subs}):[]}
+ if(tab==="pick"){var kk=PK.filter(function(k){return k[0]===pk})[0];return kk?topFirst(kk[2](r).sort(function(a,b){return b.subs-a.subs})):[]}
  var key=function(d){return s==="price"?d.p[0]:s==="er"?erOf(d):d[s]};
  r.sort(function(a,b){return s==="cpm"||s==="price"?key(a)-key(b):key(b)-key(a)});
- return r}
+ return topFirst(r)}
 function render(){
  cur=get();$("cnt").textContent=loaded?n(cur.length):"—";
  $("list").innerHTML=(networkError?'<div class="sub" role="status" style="margin-top:12px">'+esc(loadError)+'</div>':'')+(!loaded?(networkError?'<div class="btns"><button class="b" data-retry="1">Обновить</button></div>':'<div class="empty">Загружаем общий каталог…</div>'):cur.length?cur.map(function(d){
   var f=fmt[d.id]||0,category=esc(categoryText(d));
-  return '<div class="card'+(sel[d.id]?' sel':'')+'">'+
+  return '<div class="card'+(sel[d.id]?' sel':'')+(d.top?' topc':'')+'">'+((d.top||d.isNew)?'<div class="bds">'+bdg(d)+'</div>':'')+
   '<div class="top"><div class="ava" style="overflow:hidden">'+avInner(d.av,d.name)+'</div><div><div class="nm">'+esc(d.name)+'</div>'+(/^https:[/][/]/i.test(d.link||"")?'<a class="lk" href="'+esc(d.link)+'" target="_blank" rel="noopener">'+esc(d.link.replace(/^https?:[/][/]/i,""))+'</a>':'')+'<div class="cat">'+category+'</div></div>'+(d.hot?'<div class="hot">−'+d.hot+'%</div>':'')+'</div>'+
   '<div class="grid"><div><small>Подписчиков</small><b>'+n(d.subs)+'</b></div><div><small>Охват поста</small><b>'+n(d.reach)+'</b></div><div><small>ER</small><b>'+esc(erOf(d))+'%</b></div></div>'+
   '<div class="price" data-p="'+esc(d.id)+'"><div><small class="sub">За размещение · '+F[f]+'</small><br><b>'+(d.hot?'<s style="color:var(--mut);font-weight:500;font-size:12px">'+n(base(d))+'</s> ':'')+'~'+n(pr(d))+' ₽ ▾</b></div><div class="sub">CPM '+n(d.cpm)+' ₽</div></div>'+
   (fo[d.id]?'<div class="fm">'+F.map(function(x,i){return'<button data-f="'+esc(d.id)+':'+i+'" class="'+(f===i?'on':'')+'">'+x+'</button>'}).join("")+'</div>':'')+
   '<div class="det">Категории: '+category+'. Цена указана за формат '+F[f]+'.</div>'+
-  '<div class="btns"><button class="b" data-m="1">Подробнее</button><button class="b fill" data-s="'+esc(d.id)+'">'+(sel[d.id]?'Убрать':'Выбрать')+'</button></div></div>'}).join(""):'<div class="empty">'+(tab==='pick'&&!$('q').value.trim()?'В этой подборке пока нет каналов':D.length?'Ничего не найдено':'Каталог пока пуст')+'</div>');
+  '<div class="btns"><button class="b" data-m="'+esc(d.id)+'">Подробнее</button><button class="b fill" data-s="'+esc(d.id)+'">'+(sel[d.id]?'Убрать':'Выбрать')+'</button></div></div>'}).join(""):'<div class="empty">'+(tab==='pick'&&!$('q').value.trim()?'В этой подборке пока нет каналов':D.length?'Ничего не найдено':'Каталог пока пуст')+'</div>');
  cart()}
 function cart(){var it=D.filter(function(d){return sel[d.id]}),t=0;it.forEach(function(d){t+=pr(d)});
  $("cart").classList.toggle("on",it.length>0);$("cb").textContent=it.length}
@@ -254,7 +279,7 @@ $("list").onclick=function(e){
  var t=e.target;if(t.dataset.retry){refreshCatalog();return}var c=t.closest(".card");if(!c)return;
  if(t.dataset.f!==undefined){var a=t.dataset.f.split(":");fmt[a[0]]=+a[1];fo[a[0]]=false;render();return}
  var pe=t.closest("[data-p]");if(pe){fo[pe.dataset.p]=!fo[pe.dataset.p];render();return}
- if(t.dataset.m!==undefined){c.classList.toggle("open");t.textContent=c.classList.contains("open")?"Скрыть":"Подробнее"}
+ if(t.dataset.m!==undefined){openCh(t.dataset.m)}
  else if(t.dataset.s!==undefined){sel[t.dataset.s]=!sel[t.dataset.s];render()}};
 ["q","cat","sort"].forEach(function(i){$(i).oninput=render});
 function openCart(){var it=D.filter(function(d){return sel[d.id]}),sum=0,rc=0;
@@ -290,7 +315,7 @@ function drawProf(){
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
   '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':'Новый канал')+'</div>'+
   avBlock(e)+fld("a_name","Название канала",e.name)+fld("a_link","Ссылка на канал (t.me/…)",e.link)+(editId?'':'<div id="a_lookup" class="sub" role="status" style="margin-top:5px"></div><button id="a_lookup_retry" class="sm" type="button" style="margin-top:5px" hidden>Повторить поиск в Telegram</button>')+categoryField(e)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
-  fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+
+  fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+'<label class="ck"><input type="checkbox" id="a_top"'+(e.top?' checked':'')+'> Топ-предложение (с огоньком)</label><label class="ck"><input type="checkbox" id="a_new"'+(e.isNew?' checked':'')+'> Плашка «Новый»</label>'+fld("a_desc","Описание канала (необязательно)",e.desc)+
   '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
   '<div id="a_channels">'+channelAdminHtml()+'</div>';
  }
@@ -325,6 +350,7 @@ function saveCh(){
  var legacy=legacyCategory(old);
  var o={name:nm,cat:categoryLabels(cats)[0]||legacy||NO_CATEGORY,link:lk,subs:Math.round(num("a_subs")),reach:reach,er:erOf({reach:reach,subs:Math.round(num("a_subs"))}),cpm:cpm,p:[p0,Math.round(num("a_p1"))||Math.round(p0*1.8),Math.round(num("a_p2"))||Math.round(p0*2.5)],hot:Math.min(90,Math.max(0,Math.round(num("a_hot")))),av:avTmp!==undefined?avTmp:((old||{}).av||"")};
  if(cats.length||!legacy)o.cats=cats;
+ if($("a_top").checked)o.top=true;if($("a_new").checked)o.isNew=true;var ds=val("a_desc").slice(0,400);if(ds)o.desc=ds;
  changeCatalog(function(rows){
   if(id){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канал уже удалён. Обновите список.");rows[i]=Object.assign({id:id},o)}
   else rows.unshift(Object.assign({id:crypto.randomUUID()},o));
@@ -406,6 +432,24 @@ fillCats();render();
  document.addEventListener("touchmove",function(e){if(y0===null)return;d=e.touches[0].clientY-y0;if(d>0){P.style.opacity=Math.min(1,d/70);P.style.transform="translateY("+(Math.min(d,110)*.6)+"px) rotate("+(d*3)+"deg)"}else{y0=null;P.style.opacity=0}},{passive:true});
  document.addEventListener("touchend",function(){if(y0===null)return;if(d>80){P.classList.add("sp");P.style.transform="translateY(30px)";setTimeout(function(){location.reload()},400)}else{P.style.opacity=0;P.style.transform="translateY(-50px)"}y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
+var chId=null;
+function flame(){return'<svg class="fl" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/></svg>'}
+function bdg(d){return(d.top?'<span class="bdg tp">'+flame()+'Топ-предложение</span>':'')+(d.isNew?'<span class="bdg nw">Новый</span>':'')}
+function topFirst(r){return r.sort(function(a,b){return(b.top?1:0)-(a.top?1:0)})}
+function openCh(id){var d=D.find(function(x){return x.id===id});if(!d)return;chId=id;
+ var f=fmt[id]||0,p=$("cp"),st=p.scrollTop,lk=/^https:[/][/]/i.test(d.link||"");
+ p.innerHTML='<div class="cpi"><button class="sm" data-cx="1">← Назад</button>'+
+ '<div class="cph"><div class="ava">'+avInner(d.av,d.name)+'</div><h2>'+esc(d.name)+'</h2>'+((d.top||d.isNew)?'<div class="bds c">'+bdg(d)+'</div>':'')+'<div class="sub">'+esc(categoryText(d))+'</div>'+(lk?'<a class="lk" href="'+esc(d.link)+'" target="_blank" rel="noopener">'+esc(d.link.replace(/^https?:[/][/]/i,""))+'</a>':'')+'</div>'+
+ '<div class="cg"><div><small>Подписчиков</small><b>'+n(d.subs)+'</b></div><div><small>Охват поста</small><b>'+n(d.reach)+'</b></div><div><small>ER</small><b>'+esc(erOf(d))+'%</b></div><div><small>CPM</small><b>'+n(d.cpm)+' ₽</b></div></div>'+
+ (d.desc?'<div class="cd">'+esc(d.desc)+'</div>':'')+
+ '<div class="cat" style="margin:18px 0 8px;font-weight:600">Формат размещения'+(d.hot?' · скидка −'+d.hot+'%':'')+'</div>'+
+ F.map(function(x,i){var v=Math.round(d.p[i]*(1-(d.hot||0)/100));return'<button class="fr'+(f===i?' on':'')+'" data-cf="'+i+'"><span>'+x+'</span><b>'+(d.hot?'<s>'+n(d.p[i])+'</s> ':'')+'~'+n(v)+' ₽</b></button>'}).join("")+'</div>'+
+ '<div class="cbar"><button class="b fill" data-cs="1">'+(sel[id]?'Убрать из корзины':'Добавить в корзину')+'</button>'+(lk?'<a class="b" href="'+esc(d.link)+'" target="_blank" rel="noopener">Открыть канал</a>':'')+'</div>';
+ p.classList.add("on");p.scrollTop=st}
+$("cp").onclick=function(e){var t=e.target.closest("[data-cx],[data-cf],[data-cs]");if(!t)return;
+ if(t.dataset.cx!==undefined){$("cp").classList.remove("on");chId=null;return}
+ if(t.dataset.cf!==undefined)fmt[chId]=+t.dataset.cf;else sel[chId]=!sel[chId];
+ render();openCh(chId)};
 </script>
 <script src="./catalog-storage.js?v=5"></script>
 <script src="./telegram-autofill.js?v=4"></script>
