@@ -45,6 +45,7 @@ function readState(value) {
  for (const d of value.channels) {
   if (!d || typeof d.id!=='string' || !/^[a-zA-Z0-9_-]{1,60}$/.test(d.id) || ids.has(d.id) ||
       typeof d.name!=='string' || !d.name.trim() || d.name.length>160 || typeof d.cat!=='string' || !d.cat.trim() || d.cat.length>80 ||
+      (d.cats!==undefined&&!validChannelCategories(d.cats)) ||
       typeof d.link!=='string' || (d.link && channelLink(d.link)!==d.link) || typeof d.av!=='string' || d.av.length>130000 ||
       (d.av && !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(d.av)) ||
       ![d.subs,d.reach,d.cpm].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=1e10) ||
