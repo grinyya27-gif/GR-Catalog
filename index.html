@@ -216,13 +216,14 @@ function fillCats(){var v=$("cat").value;
  $("cat").innerHTML='<option value="">Все категории</option>'+CATS.map(function(c){return '<option value="'+c[0]+'">'+esc(c[1])+'</option>'}).join("");
  $("cat").value=CATS.some(function(c){return c[0]===v})?v:""}
 function base(d){return d.p[fmt[d.id]||0]}
+function erOf(d){return d.subs>0?Math.round(d.reach/d.subs*10000)/100:0}
 function pr(d){return Math.round(base(d)*(1-(d.hot||0)/100))}
 var cur=[];
 function get(){
  var q=$("q").value.trim().toLowerCase(),c=$("cat").value,s=$("sort").value;
  var r=D.filter(function(d){return(!q||d.name.toLowerCase().indexOf(q)>-1)&&(tab==="pick"||!c||channelCategories(d).includes(c))});
  if(tab==="pick"){var kk=PK.filter(function(k){return k[0]===pk})[0];return kk?kk[2](r).sort(function(a,b){return b.subs-a.subs}):[]}
- var key=function(d){return s==="price"?d.p[0]:d[s]};
+ var key=function(d){return s==="price"?d.p[0]:s==="er"?erOf(d):d[s]};
  r.sort(function(a,b){return s==="cpm"||s==="price"?key(a)-key(b):key(b)-key(a)});
  return r}
 function render(){
@@ -231,7 +232,7 @@ function render(){
   var f=fmt[d.id]||0,category=esc(categoryText(d));
   return '<div class="card'+(sel[d.id]?' sel':'')+'">'+
   '<div class="top"><div class="ava" style="overflow:hidden">'+avInner(d.av,d.name)+'</div><div><div class="nm">'+esc(d.name)+'</div>'+(/^https:[/][/]/i.test(d.link||"")?'<a class="lk" href="'+esc(d.link)+'" target="_blank" rel="noopener">'+esc(d.link.replace(/^https?:[/][/]/i,""))+'</a>':'')+'<div class="cat">'+category+'</div></div>'+(d.hot?'<div class="hot">−'+d.hot+'%</div>':'')+'</div>'+
-  '<div class="grid"><div><small>Подписчиков</small><b>'+n(d.subs)+'</b></div><div><small>Охват поста</small><b>'+n(d.reach)+'</b></div><div><small>ER</small><b>'+esc(d.er)+'%</b></div></div>'+
+  '<div class="grid"><div><small>Подписчиков</small><b>'+n(d.subs)+'</b></div><div><small>Охват поста</small><b>'+n(d.reach)+'</b></div><div><small>ER</small><b>'+esc(erOf(d))+'%</b></div></div>'+
   '<div class="price" data-p="'+esc(d.id)+'"><div><small class="sub">За размещение · '+F[f]+'</small><br><b>'+(d.hot?'<s style="color:var(--mut);font-weight:500;font-size:12px">'+n(base(d))+'</s> ':'')+'~'+n(pr(d))+' ₽ ▾</b></div><div class="sub">CPM '+n(d.cpm)+' ₽</div></div>'+
   (fo[d.id]?'<div class="fm">'+F.map(function(x,i){return'<button data-f="'+esc(d.id)+':'+i+'" class="'+(f===i?'on':'')+'">'+x+'</button>'}).join("")+'</div>':'')+
   '<div class="det">Категории: '+category+'. Цена указана за формат '+F[f]+'.</div>'+
@@ -273,7 +274,7 @@ function drawProf(){
   e=e||{};var p=e.p||[];
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
   '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':'Новый канал')+'</div>'+
-  avBlock(e)+fld("a_name","Название канала",e.name)+fld("a_link","Ссылка на канал (t.me/…)",e.link)+(editId?'':'<div id="a_lookup" class="sub" role="status" style="margin-top:5px"></div><button id="a_lookup_retry" class="sm" type="button" style="margin-top:5px" hidden>Повторить поиск в Telegram</button>')+categoryField(e)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_er","ER, %",e.er)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
+  avBlock(e)+fld("a_name","Название канала",e.name)+fld("a_link","Ссылка на канал (t.me/…)",e.link)+(editId?'':'<div id="a_lookup" class="sub" role="status" style="margin-top:5px"></div><button id="a_lookup_retry" class="sm" type="button" style="margin-top:5px" hidden>Повторить поиск в Telegram</button>')+categoryField(e)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
   fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+
   '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
   '<div id="a_channels">'+channelAdminHtml()+'</div>';
@@ -307,7 +308,7 @@ function saveCh(){
  var reach=Math.round(num("a_reach")),cpm=Math.round(num("a_cpm"))||(reach?Math.round(p0/reach*1000):0),id=editId;
  var cats=Array.from($("a_cats").querySelectorAll('input[name="a_category"]:checked'),function(input){return input.value});
  var legacy=legacyCategory(old);
- var o={name:nm,cat:categoryLabels(cats)[0]||legacy||NO_CATEGORY,link:lk,subs:Math.round(num("a_subs")),reach:reach,er:num("a_er"),cpm:cpm,p:[p0,Math.round(num("a_p1"))||Math.round(p0*1.8),Math.round(num("a_p2"))||Math.round(p0*2.5)],hot:Math.min(90,Math.max(0,Math.round(num("a_hot")))),av:avTmp!==undefined?avTmp:((old||{}).av||"")};
+ var o={name:nm,cat:categoryLabels(cats)[0]||legacy||NO_CATEGORY,link:lk,subs:Math.round(num("a_subs")),reach:reach,er:erOf({reach:reach,subs:Math.round(num("a_subs"))}),cpm:cpm,p:[p0,Math.round(num("a_p1"))||Math.round(p0*1.8),Math.round(num("a_p2"))||Math.round(p0*2.5)],hot:Math.min(90,Math.max(0,Math.round(num("a_hot")))),av:avTmp!==undefined?avTmp:((old||{}).av||"")};
  if(cats.length||!legacy)o.cats=cats;
  changeCatalog(function(rows){
   if(id){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канал уже удалён. Обновите список.");rows[i]=Object.assign({id:id},o)}
