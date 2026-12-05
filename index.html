@@ -171,6 +171,39 @@ body::after{content:"";position:fixed;z-index:-1;pointer-events:none;width:80vw;
 .cbar .b{flex:1;padding:14px}
 .cbar a.b{flex:none;padding:14px 18px}
 a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid var(--fg);border-radius:12px;color:var(--fg);font-weight:600;font-size:15px;box-sizing:border-box}
+.cp{padding-top:calc(env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 74px)}
+.back{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--fg);font:inherit;font-weight:700;font-size:14px}
+.back svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.hero{position:relative;text-align:center;padding:18px 0 4px;isolation:isolate}
+.hero::before{content:"";position:absolute;left:-16px;right:-16px;top:-60px;height:330px;z-index:-1;background:var(--hbg,radial-gradient(circle at 50% 35%,rgba(128,128,128,.4),transparent 62%)) center/cover;filter:blur(46px) saturate(1.4);opacity:.5;-webkit-mask-image:linear-gradient(#000 35%,transparent);mask-image:linear-gradient(#000 35%,transparent)}
+.hero .ava{width:104px;height:104px;margin:0 auto;font-size:38px;overflow:hidden;box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px var(--fg),0 14px 44px rgba(128,128,128,.35)}
+.hero h2{margin:16px 0 4px;font-size:24px;letter-spacing:-.4px}
+.lkp{display:inline-block;margin-top:12px;padding:8px 16px;border-radius:20px;border:1px solid var(--line);background:var(--glass);color:var(--fg);font-size:13px;font-weight:600;text-decoration:none}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:22px 0 6px}
+.st{position:relative;padding:14px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(150deg,var(--card),transparent)}
+.st svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75;margin-bottom:8px;display:block}
+.st small{display:block;color:var(--mut);font-size:11px}
+.st b{font-size:19px;letter-spacing:-.3px}
+.sec{margin-top:22px;padding:16px;border-radius:24px;border:1px solid var(--line);background:var(--glass)}
+.sh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.sh b{font-size:16px}
+.tg2{display:flex;padding:3px;border-radius:12px;background:var(--card);border:1px solid var(--line)}
+.tg2 button{border:0;background:none;color:var(--mut);font:inherit;font-size:11px;font-weight:700;padding:6px 10px;border-radius:9px}
+.tg2 button.on{background:var(--fg);color:var(--inv)}
+.chart{position:relative}
+.chsvg{width:100%;height:auto;display:block;touch-action:pan-y;user-select:none}
+.gl{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.gt{fill:var(--mut);font-size:9px;font-family:inherit}
+.chl{fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 3px 6px rgba(128,128,128,.5))}
+.bar{fill:var(--fg);opacity:.9}
+.mv{stroke:var(--fg);stroke-width:1;opacity:.5}
+.mk{fill:var(--bg);stroke:var(--fg);stroke-width:2.4}
+.tip{position:absolute;top:-4px;transform:translateX(-50%);display:none;padding:5px 10px;border-radius:10px;background:var(--fg);color:var(--inv);font-size:11px;font-weight:700;white-space:nowrap;pointer-events:none}
+.ms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ms>div{padding:10px;border-radius:14px;background:var(--card);text-align:center}
+.ms b{display:block;font-size:15px}
+.ms small{color:var(--mut);font-size:10px}
+.note{margin-top:12px;color:var(--mut);font-size:11px;line-height:1.4}
 </style>
 </head>
 <body>
@@ -432,23 +465,53 @@ fillCats();render();
  document.addEventListener("touchmove",function(e){if(y0===null)return;d=e.touches[0].clientY-y0;if(d>0){P.style.opacity=Math.min(1,d/70);P.style.transform="translateY("+(Math.min(d,110)*.6)+"px) rotate("+(d*3)+"deg)"}else{y0=null;P.style.opacity=0}},{passive:true});
  document.addEventListener("touchend",function(){if(y0===null)return;if(d>80){P.classList.add("sp");P.style.transform="translateY(30px)";setTimeout(function(){location.reload()},400)}else{P.style.opacity=0;P.style.transform="translateY(-50px)"}y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
-var chId=null;
+var chId=null,chMode="cum",geo={};
 function flame(){return'<svg class="fl" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/></svg>'}
 function bdg(d){return(d.top?'<span class="bdg tp">'+flame()+'Топ-предложение</span>':'')+(d.isNew?'<span class="bdg nw">Новый</span>':'')}
 function topFirst(r){return r.sort(function(a,b){return(b.top?1:0)-(a.top?1:0)})}
+function hseed(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function rnd(a){return function(){a=(a+0x6D2B79F5)>>>0;var t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+function viewsCurve(d){var R=rnd(hseed(String(d.id))),F=function(t){return .5*(1-Math.exp(-t/1.1))+.34*(1-Math.exp(-t/6))+.16*(1-Math.exp(-t/28))},k=F(48),inc=[],s=0;
+ for(var h=1;h<=24;h++){var v=(F(h)-F(h-1))*(.88+R()*.24);inc.push(v);s+=v}
+ var sc=F(24)/k/s,c=[0],t=0,hr=inc.map(function(v){return v*sc*d.reach});
+ hr.forEach(function(v){t+=v;c.push(t)});return{inc:hr,cum:c}}
+function ab(v){return v>=1e6?(v/1e6).toFixed(1).replace(".0","")+"M":v>=1e3?Math.round(v/1e3)+"K":String(Math.round(v))}
+function chartHtml(d){var m=viewsCurve(d),W=320,H=176,L=36,Rr=8,T=10,B=26,pw=W-L-Rr,ph=H-T-B,cum=chMode==="cum",data=cum?m.cum:m.inc,max=Math.max.apply(null,data)*1.1||1;
+ var X=function(i){return L+pw*i/24},Y=function(v){return T+ph*(1-v/max)},o='<svg id="chs" viewBox="0 0 '+W+' '+H+'" class="chsvg"><defs><linearGradient id="gA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--fg);stop-opacity:.34"/><stop offset="1" style="stop-color:var(--fg);stop-opacity:0"/></linearGradient></defs>';
+ for(var g=0;g<=3;g++){var gy=T+ph*g/3;o+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+gy+'" y2="'+gy+'" class="gl"/><text x="'+(L-6)+'" y="'+(gy+3.5)+'" text-anchor="end" class="gt">'+ab(max*(1-g/3))+'</text>'}
+ [0,6,12,18,24].forEach(function(h){o+='<text x="'+X(h)+'" y="'+(H-8)+'" text-anchor="middle" class="gt">'+h+'ч</text>'});
+ if(cum){var p='M'+X(0)+' '+Y(0);for(var i=1;i<=24;i++){var xm=(X(i-1)+X(i))/2;p+=' C'+xm+' '+Y(m.cum[i-1])+' '+xm+' '+Y(m.cum[i])+' '+X(i)+' '+Y(m.cum[i])}
+  o+='<path d="'+p+' L'+X(24)+' '+Y(0)+' L'+X(0)+' '+Y(0)+'Z" fill="url(#gA)"/><path d="'+p+'" class="chl"/>'}
+ else{var bw=pw/24*.66;m.inc.forEach(function(v,i){var x=L+pw*(i+.5)/24-bw/2,y=Y(v);o+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+(T+ph-y)+'" rx="2.5" class="bar"/>'})}
+ o+='<g id="chm" style="display:none"><line id="chv" class="mv"/><circle id="chc" r="4.5" class="mk"/></g><rect id="chh" x="0" y="0" width="'+W+'" height="'+H+'" fill="transparent"/></svg><div class="tip" id="tip"></div>';
+ geo={W:W,L:L,pw:pw,T:T,ph:ph,max:max,cum:cum,m:m,d:d};return o}
+function markAt(i){var G=geo,m=G.m,d=G.d,x,v,y,lab;
+ if(G.cum){i=Math.max(0,Math.min(24,i));x=G.L+G.pw*i/24;v=m.cum[i];y=G.T+G.ph*(1-v/G.max);lab="За "+i+" ч · "+n(Math.round(v))+" ("+Math.round(v/d.reach*100)+"%)"}
+ else{i=Math.max(0,Math.min(23,i));x=G.L+G.pw*(i+.5)/24;v=m.inc[i];y=G.T+G.ph*(1-v/G.max);lab=i+"–"+(i+1)+" ч · +"+n(Math.round(v))}
+ $("chm").style.display="";var l=$("chv");l.setAttribute("x1",x);l.setAttribute("x2",x);l.setAttribute("y1",G.T);l.setAttribute("y2",G.T+G.ph);
+ var c=$("chc");c.setAttribute("cx",x);c.setAttribute("cy",y);c.style.display=G.cum?"":"none";
+ var t=$("tip");t.textContent=lab;t.style.display="block";t.style.left=Math.max(22,Math.min(78,x/G.W*100))+"%"}
+function bindChart(){var h=$("chh");if(!h)return;
+ var f=function(ev){var s=$("chs"),r=s.getBoundingClientRect(),vx=(ev.clientX-r.left)/r.width*geo.W,k=(vx-geo.L)/geo.pw*24;markAt(geo.cum?Math.round(k):Math.floor(k))};
+ h.addEventListener("pointerdown",f);h.addEventListener("pointermove",function(e){if(e.pressure>0||e.pointerType==="mouse")f(e)});
+ markAt(geo.cum?6:3)}
+var IC={u:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3 3 0 0 1 0 5.6M18 14.6c1.7.7 3 2.3 3 5.4"/>',e:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',t:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',c:'<circle cx="12" cy="12" r="9"/><path d="M9 14.5c0 1 1.2 1.5 3 1.5s3-.6 3-1.7c0-2.5-6-1.2-6-3.6 0-1 1.2-1.7 3-1.7s3 .6 3 1.6M12 6.5V8M12 16v1.5"/>'};
+function stat(i,l,v){return'<div class="st"><svg viewBox="0 0 24 24">'+IC[i]+'</svg><small>'+l+'</small><b>'+v+'</b></div>'}
 function openCh(id){var d=D.find(function(x){return x.id===id});if(!d)return;chId=id;
- var f=fmt[id]||0,p=$("cp"),st=p.scrollTop,lk=/^https:[/][/]/i.test(d.link||"");
- p.innerHTML='<div class="cpi"><button class="sm" data-cx="1">← Назад</button>'+
- '<div class="cph"><div class="ava">'+avInner(d.av,d.name)+'</div><h2>'+esc(d.name)+'</h2>'+((d.top||d.isNew)?'<div class="bds c">'+bdg(d)+'</div>':'')+'<div class="sub">'+esc(categoryText(d))+'</div>'+(lk?'<a class="lk" href="'+esc(d.link)+'" target="_blank" rel="noopener">'+esc(d.link.replace(/^https?:[/][/]/i,""))+'</a>':'')+'</div>'+
- '<div class="cg"><div><small>Подписчиков</small><b>'+n(d.subs)+'</b></div><div><small>Охват поста</small><b>'+n(d.reach)+'</b></div><div><small>ER</small><b>'+esc(erOf(d))+'%</b></div><div><small>CPM</small><b>'+n(d.cpm)+' ₽</b></div></div>'+
- (d.desc?'<div class="cd">'+esc(d.desc)+'</div>':'')+
- '<div class="cat" style="margin:18px 0 8px;font-weight:600">Формат размещения'+(d.hot?' · скидка −'+d.hot+'%':'')+'</div>'+
- F.map(function(x,i){var v=Math.round(d.p[i]*(1-(d.hot||0)/100));return'<button class="fr'+(f===i?' on':'')+'" data-cf="'+i+'"><span>'+x+'</span><b>'+(d.hot?'<s>'+n(d.p[i])+'</s> ':'')+'~'+n(v)+' ₽</b></button>'}).join("")+'</div>'+
+ var f=fmt[id]||0,p=$("cp"),st=p.scrollTop,lk=/^https:[/][/]/i.test(d.link||""),m=viewsCurve(d);
+ p.innerHTML='<div class="cpi"><button class="back" data-cx="1"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Назад</button>'+
+ '<div class="hero"'+(d.av?' style="--hbg:url('+d.av+')"':'')+'><div class="ava">'+avInner(d.av,d.name)+'</div><h2>'+esc(d.name)+'</h2>'+((d.top||d.isNew)?'<div class="bds c">'+bdg(d)+'</div>':'')+'<div class="sub">'+esc(categoryText(d))+'</div>'+(lk?'<a class="lkp" href="'+esc(d.link)+'" target="_blank" rel="noopener">'+esc(d.link.replace(/^https?:[/][/]/i,""))+'</a>':'')+'</div>'+
+ '<div class="stg">'+stat("u","Подписчиков",n(d.subs))+stat("e","Охват поста",n(d.reach))+stat("t","ER",esc(erOf(d))+"%")+stat("c","CPM",n(d.cpm)+" ₽")+'</div>'+
+ (d.desc?'<div class="sec"><div class="sh"><b>О канале</b></div><div class="cd">'+esc(d.desc)+'</div></div>':'')+
+ '<div class="sec"><div class="sh"><b>Динамика просмотров</b><div class="tg2"><button data-cm="cum" class="'+(chMode==="cum"?'on':'')+'">Всего</button><button data-cm="hr" class="'+(chMode==="hr"?'on':'')+'">По часам</button></div></div><div class="chart">'+chartHtml(d)+'</div>'+
+ '<div class="ms">'+[1,6,24].map(function(h){return'<div><b>'+n(Math.round(m.cum[h]))+'</b><small>за '+h+' ч · '+Math.round(m.cum[h]/d.reach*100)+'%</small></div>'}).join("")+'</div><div class="note">Расчётная динамика на основе среднего охвата поста. Фактические значения могут отличаться.</div></div>'+
+ '<div class="sec"><div class="sh"><b>Формат размещения</b>'+(d.hot?'<span class="bdg nw">−'+d.hot+'%</span>':'')+'</div>'+
+ F.map(function(x,i){var v=Math.round(d.p[i]*(1-(d.hot||0)/100));return'<button class="fr'+(f===i?' on':'')+'" data-cf="'+i+'"><span>'+x+'</span><b>'+(d.hot?'<s>'+n(d.p[i])+'</s> ':'')+'~'+n(v)+' ₽</b></button>'}).join("")+'</div></div>'+
  '<div class="cbar"><button class="b fill" data-cs="1">'+(sel[id]?'Убрать из корзины':'Добавить в корзину')+'</button>'+(lk?'<a class="b" href="'+esc(d.link)+'" target="_blank" rel="noopener">Открыть канал</a>':'')+'</div>';
- p.classList.add("on");p.scrollTop=st}
-$("cp").onclick=function(e){var t=e.target.closest("[data-cx],[data-cf],[data-cs]");if(!t)return;
+ p.classList.add("on");p.scrollTop=st;bindChart()}
+$("cp").onclick=function(e){var t=e.target.closest("[data-cx],[data-cf],[data-cs],[data-cm]");if(!t)return;
  if(t.dataset.cx!==undefined){$("cp").classList.remove("on");chId=null;return}
- if(t.dataset.cf!==undefined)fmt[chId]=+t.dataset.cf;else sel[chId]=!sel[chId];
+ if(t.dataset.cm!==undefined)chMode=t.dataset.cm;else if(t.dataset.cf!==undefined)fmt[chId]=+t.dataset.cf;else sel[chId]=!sel[chId];
  render();openCh(chId)};
 </script>
 <script src="./catalog-storage.js?v=5"></script>
