@@ -214,6 +214,14 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 .cbar{left:12px;right:12px;bottom:calc(90px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-radius:22px;padding:10px}
 .cart{z-index:7}
 .cpo .cart{bottom:calc(172px + env(safe-area-inset-bottom,0px))}
+.chbs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chb{display:flex;align-items:center;gap:8px;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:var(--glass);color:var(--fg);font:inherit;font-weight:700;font-size:15px}
+.chb span{flex:1;text-align:left}
+.chb b{font-size:13px;opacity:.7}
+.chb svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.chb.on{background:var(--fg);color:var(--inv);border-color:var(--fg)}
+.chb.on svg{transform:rotate(180deg)}
+.chl2{margin-top:10px}
 </style>
 </head>
 <body>
@@ -285,7 +293,7 @@ function categoryField(d){
 }
 var PK=CATS.map(function(c){return [c[0],c[1],function(rows){return rows.filter(function(d){return channelCategories(d).includes(c[0])})},c[2]]});
 PK.push(["hot","Горячие предложения",function(r){return r.filter(function(d){return d.hot>0})},'<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/>']);
-var plat="tg",F=["1/24","2/48","3/Месяц"],fmt=Object.create(null),fo=Object.create(null),pk=null,tab="cat",sel=Object.create(null),editId=null,delArm=null,admin=false,me=null,authMode="in",amsg="",$=function(i){return document.getElementById(i)};
+var admOpen=null,plat="tg",F=["1/24","2/48","3/Месяц"],fmt=Object.create(null),fo=Object.create(null),pk=null,tab="cat",sel=Object.create(null),editId=null,delArm=null,admin=false,me=null,authMode="in",amsg="",$=function(i){return document.getElementById(i)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 var n=function(x){return Number(x).toLocaleString("ru-RU")};
 var D=[],loaded=false,networkError=false;
@@ -366,8 +374,10 @@ function drawProf(){
   '<div id="a_channels">'+channelAdminHtml()+'</div>';
  }
  $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>'}
-function channelAdminHtml(){var row=function(d){return'<div><div class="ar"><div class="ar-info"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div><div class="sub">Подписчиков: '+n(d.subs)+'</div></div></div><div class="ar-actions"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'+(typeof subscriberRefreshHtml==="function"?subscriberRefreshHtml(d):"")+'</div>'},tg=D.filter(function(d){return d.pf!=="max"}),mx=D.filter(function(d){return d.pf==="max"}),hd=function(t,c){return'<div class="bar"><h2 style="font-size:16px">'+t+' ('+(loaded?c:"—")+')</h2></div>'},em='<div class="sub">Пока нет каналов</div>';
- return hd("Telegram",tg.length)+(tg.map(row).join("")||em)+hd("MAX",mx.length)+(mx.map(row).join("")||em)}
+function channelAdminHtml(){var row=function(d){return'<div><div class="ar"><div class="ar-info"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div><div class="sub">Подписчиков: '+n(d.subs)+'</div></div></div><div class="ar-actions"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'+(typeof subscriberRefreshHtml==="function"?subscriberRefreshHtml(d):"")+'</div>'},tg=D.filter(function(d){return d.pf!=="max"}),mx=D.filter(function(d){return d.pf==="max"}),em='<div class="sub">Пока нет каналов</div>',
+ btn=function(k,t,c){var on=admOpen===k;return'<button class="chb'+(on?' on':'')+'" data-a="chp" data-pf="'+k+'" aria-expanded="'+on+'"><span>'+t+'</span><b>'+(loaded?c:"—")+'</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'},
+ list=function(a){return'<div class="chl2">'+(a.map(row).join("")||em)+'</div>'};
+ return'<div class="bar"><h2 style="font-size:16px">Каналы</h2></div><div class="chbs">'+btn("tg","Telegram",tg.length)+btn("max","MAX",mx.length)+'</div>'+(admOpen==="tg"?list(tg):admOpen==="max"?list(mx):"")}
 function setMe(l){me=l;try{localStorage.setItem("gr_me",l)}catch(e){}}
 function login(){var l=val("lg"),p=$("pw").value,er=$("le");
  if(!(window.crypto&&crypto.subtle)){er.textContent="Вход недоступен в этом браузере";return}
@@ -410,6 +420,7 @@ $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)retur
  else if(a==="admin_resume")restoreAdmin();
  else if(a==="logout"){if(admin){endAdmin();return}me=null;editId=null;try{localStorage.removeItem("gr_me")}catch(e){}drawProf()}
  else if(a==="m_in"||a==="m_up"||a==="m_admin"){authMode=a==="m_up"?"up":a==="m_admin"?"admin":"in";drawProf()}
+ else if(a==="chp"){admOpen=admOpen===b.dataset.pf?null:b.dataset.pf;$("a_channels").innerHTML=channelAdminHtml()}
  else if(a==="reg")reg();
  else if(a==="addreq")openReq();
  else if(a==="mail")location.href="mailto:gr.team@mail.ru";
