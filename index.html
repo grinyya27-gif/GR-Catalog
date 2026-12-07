@@ -275,6 +275,13 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 #ptr.rdy .pa{stroke:#ff7a1a}
 #ptr.sp .pr{animation:spin .8s linear infinite}
 #ptr.sp .pa{opacity:0}
+#pglow{display:none}
+#ptr{padding:0;background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:0}
+#ptr .pl{display:none}
+#ptr .pw{width:40px;height:40px;border-radius:50%;background:var(--glass);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.28);display:grid;place-content:center;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#ptr .pr{width:30px;height:30px}
+#ptr .pa{width:14px;height:14px}
+#ptr.rdy .pfg,#ptr.rdy .pa{stroke:var(--fg)}
 </style>
 </head>
 <body>
@@ -546,7 +553,7 @@ fillCats();render();
  document.addEventListener("touchstart",function(e){y0=(!busy&&window.scrollY<=0&&!$("md").classList.contains("on")&&!$("wl").classList.contains("on")&&!$("cp").classList.contains("on"))?e.touches[0].clientY:null;d=0},{passive:true});
  document.addEventListener("touchmove",function(e){if(y0===null)return;d=e.touches[0].clientY-y0;if(d>0){P.style.transition="none";G.style.transition="none";ui(d)}else{y0=null;reset()}},{passive:true});
  document.addEventListener("touchend",function(){if(y0===null)return;P.style.transition="";G.style.transition="";
-  if(d>90&&!busy){busy=true;P.classList.add("sp","rdy");L.textContent="Обновляем…";P.style.opacity=1;P.style.transform="translate(-50%,30px) scale(1)";G.style.opacity=1;R.style.strokeDashoffset=C*.7;setTimeout(function(){document.body.style.transition="opacity .25s";document.body.style.opacity=.35;setTimeout(function(){location.reload()},220)},700)}
+  if(d>90&&!busy){busy=true;P.classList.add("sp","rdy");L.textContent="Обновляем…";P.style.opacity=1;P.style.transform="translate(-50%,30px) scale(1)";G.style.opacity=1;R.style.strokeDashoffset=C*.7;setTimeout(function(){location.reload()},650)}
   else reset();
   y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
