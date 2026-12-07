@@ -282,6 +282,20 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 #ptr .pr{width:30px;height:30px}
 #ptr .pa{width:14px;height:14px}
 #ptr.rdy .pfg,#ptr.rdy .pa{stroke:var(--fg)}
+nav button.go[data-tab="cat"] rect,nav button.go[data-tab="pick"] path,nav button.go[data-tab="prof"] circle{transform-box:fill-box;transform-origin:center}
+nav button.go[data-tab="cat"] rect{animation:sq .6s cubic-bezier(.2,1.3,.4,1) both}
+nav button[data-tab="cat"] rect:nth-of-type(1){--x:-13px;--y:-13px}
+nav button[data-tab="cat"] rect:nth-of-type(2){--x:13px;--y:-13px;animation-delay:.07s!important}
+nav button[data-tab="cat"] rect:nth-of-type(3){--x:-13px;--y:13px;animation-delay:.14s!important}
+nav button[data-tab="cat"] rect:nth-of-type(4){--x:13px;--y:13px;animation-delay:.21s!important}
+@keyframes sq{0%{transform:translate(var(--x),var(--y)) scale(.2) rotate(-50deg);opacity:0}100%{transform:none;opacity:1}}
+nav button.go[data-tab="pick"] path{animation:stp .85s cubic-bezier(.3,1.35,.4,1)}
+@keyframes stp{0%{transform:scale(1) rotate(0);opacity:1}28%{transform:scale(0) rotate(-140deg);opacity:0}42%{transform:scale(0) rotate(-140deg);opacity:0}75%{transform:scale(1.4) rotate(140deg);opacity:1}100%{transform:scale(1) rotate(360deg);opacity:1}}
+nav button.go[data-tab="prof"] circle{animation:hd .6s cubic-bezier(.3,1.6,.4,1) .3s both}
+nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
+@keyframes hd{0%{transform:translateY(-16px) scale(.3);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bd{0%{stroke-dasharray:1;stroke-dashoffset:1}100%{stroke-dasharray:1;stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){nav button.go *{animation:none!important}}
 </style>
 </head>
 <body>
@@ -313,7 +327,7 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 <nav>
   <button data-tab="cat" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Каталог</button>
   <button data-tab="pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Подборка</button>
-  <button data-tab="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Профиль</button>
+  <button data-tab="prof"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path pathLength="1" d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>Профиль</button>
 </nav>
 <button class="cart" id="cart" aria-label="Корзина"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg><span class="cb" id="cb">0</span></button>
 <script>
@@ -494,7 +508,7 @@ $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)retur
  }else{delArm=id;$("a_channels").innerHTML=channelAdminHtml()}}
  else if(a==="avdel"){avTmp="";$("a_pv").innerHTML=avInner("",val("a_name"))}};
 function setTab(t){if(t==="pick"&&tab==="pick")pk=null;tab=t;$("cp").classList.remove("on");chId=null;document.body.classList.remove("cpo");
- document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===t)});
+ document.querySelectorAll("nav button").forEach(function(b){var on=b.dataset.tab===t;b.classList.toggle("on",on);b.classList.remove("go");if(on){void b.offsetWidth;b.classList.add("go")}});
  var p=t==="prof";
  $("v-main").style.display=p?"none":"";$("v-prof").style.display=p?"":"none";
  $("h2t").textContent=t==="pick"?"Подборки":"Выберите каналы";$("flt").style.display=t==="pick"?"none":"";drawPk();
