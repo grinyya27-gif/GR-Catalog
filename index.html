@@ -344,6 +344,9 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
 .tile[data-k="career"] svg{background:linear-gradient(135deg,#34d399,#059669);color:#fff;box-shadow:0 8px 22px rgba(52,211,153,.45)}
 .tile[data-k="crypto"] svg{background:linear-gradient(135deg,#f7931a,#fbbf24);color:#fff;box-shadow:0 8px 22px rgba(247,170,40,.45)}
 .tile[data-k="hot"] svg{background:linear-gradient(135deg,#ff9a2e,#ff5a00);color:#fff;box-shadow:0 8px 22px rgba(255,106,0,.45)}
+.bn.img{padding:0;background:#000;border:1px solid rgba(255,255,255,.12);overflow:hidden}
+.bn.img::before{display:none}
+.bn.img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
 </style>
 </head>
 <body>
@@ -589,6 +592,7 @@ $("plus").onclick=openReq;
 $("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.initData&&tg.openTelegramLink){ev.preventDefault();tg.openTelegramLink(t.href)}}else if(t.dataset.r)sendReq(t)};
 var G1='<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',G2='<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',G3='<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>';
 var BN=[
+{img:"banners/finance-expert.webp",a:"coll:finance",alt:"Финансовый эксперт"},
 {tag:"Реклама",t:"Разместим вашу рекламу в Telegram, ВК и MAX",s:"gr agency · от 1 дня",a:"mail",g:G1},
 {tag:"Для владельцев каналов",t:"Добавьте свой канал в каталог",s:"Заявка на модерацию — бесплатно",a:"add",l:1,g:G2},
 {tag:"Подборки",t:"Каналы по темам",s:"Выберите подходящую тему",a:"pick",l:1,g:G3}];
@@ -596,7 +600,7 @@ var BL=BN,bi=0,hold=0;
 function drawBn(){var h=D.filter(function(d){return d.hot>0}).sort(function(a,b){return b.hot-a.hot})[0],L=BN.slice();
  if(h)L.splice(1,0,{tag:"Горячее предложение",t:h.name,s:"От "+n(pr(h))+" ₽ за размещение",a:"hot",big:"−"+h.hot+"%"});
  BL=L;bi=0;$("bns").scrollLeft=0;
- $("bns").innerHTML=L.map(function(b,i){return'<button class="bn'+(b.l?' l':'')+'" data-b="'+i+'"><div class="gh">'+(b.big?'<em>'+esc(b.big)+'</em>':'<svg viewBox="0 0 24 24">'+b.g+'</svg>')+'</div><span class="tag"><i></i>'+esc(b.tag)+'</span><span class="bt"><b>'+esc(b.t)+'</b><span class="bs">'+esc(b.s)+'</span></span><span class="go">→</span></button>'}).join("");
+ $("bns").innerHTML=L.map(function(b,i){if(b.img)return'<button class="bn img" data-b="'+i+'" aria-label="'+esc(b.alt||"Баннер")+'"><img src="'+esc(b.img)+'" alt="" draggable="false"></button>';return'<button class="bn'+(b.l?' l':'')+'" data-b="'+i+'"><div class="gh">'+(b.big?'<em>'+esc(b.big)+'</em>':'<svg viewBox="0 0 24 24">'+b.g+'</svg>')+'</div><span class="tag"><i></i>'+esc(b.tag)+'</span><span class="bt"><b>'+esc(b.t)+'</b><span class="bs">'+esc(b.s)+'</span></span><span class="go">→</span></button>'}).join("");
  $("dots").innerHTML=L.map(function(_,i){return'<i class="'+(i?'':'on')+'"></i>'}).join("")}
 function goBn(i){var e=$("bns");e.scrollTo({left:i*(e.clientWidth+10),behavior:"smooth"})}
 $("bns").onscroll=function(){var e=$("bns"),i=Math.round(e.scrollLeft/(e.clientWidth+10));if(i!==bi){bi=i;var d=$("dots").children;for(var k=0;k<d.length;k++)d[k].className=k===i?"on":""}};
@@ -607,7 +611,8 @@ $("bns").onclick=function(ev){var b=ev.target.closest("[data-b]");if(!b)return;v
  if(a==="mail")location.href="mailto:gr.team@mail.ru";
  else if(a==="add")openReq();
  else if(a==="pick"){pk=null;setTab("pick")}
- else if(a==="hot"){pk="hot";setTab("pick")}};
+ else if(a==="hot"){pk="hot";setTab("pick")}
+ else if(a.indexOf("coll:")===0){pk=a.slice(5);setTab("pick")}};
 drawBn();
 fillCats();render();
 (function(){var seen=false;try{seen=localStorage.getItem("gr_wl")==="1"}catch(e){}if(seen)return;setTimeout(function(){$("wl").classList.add("on");try{localStorage.setItem("gr_wl","1")}catch(e){}},10000)})();
