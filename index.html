@@ -254,6 +254,14 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 .plat button[data-pf="max"]{color:#8F3FFF;background:rgba(143,63,255,.1);border-color:rgba(143,63,255,.3)}
 .plat button.on[data-pf="tg"]{background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(42,171,238,.45)}
 .plat button.on[data-pf="max"]{background:linear-gradient(135deg,#8F3FFF,#5B35E0);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(143,63,255,.5)}
+.tiles{grid-template-columns:1fr;gap:10px}
+.tile{aspect-ratio:auto;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;min-height:78px;padding:14px 16px;border-radius:24px;background:linear-gradient(150deg,var(--card),transparent),var(--glass)}
+.tile svg{width:46px;height:46px;padding:11px;box-sizing:border-box;border-radius:15px;background:var(--fg);color:var(--inv);flex:none;stroke-width:1.9;box-shadow:0 8px 20px rgba(128,128,128,.28)}
+.tile span{flex:1;min-width:0}
+.tile b{font-size:16px;margin:0 0 3px}
+.tile::after{content:"›";font-size:28px;line-height:1;color:var(--mut);flex:none;padding-right:2px}
+.tile[data-k="hot"]{border-color:rgba(255,122,26,.55)}
+.tile[data-k="hot"] svg{background:linear-gradient(135deg,#ff9a2e,#ff5a00);color:#fff;box-shadow:0 8px 20px rgba(255,106,0,.4)}
 </style>
 </head>
 <body>
