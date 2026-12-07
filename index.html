@@ -248,6 +248,12 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 .card.topc .nm{color:inherit}
 .hero.htop{--hbg:radial-gradient(circle at 50% 35%,rgba(255,122,26,.65),transparent 62%)}
 .hero.htop .ava{box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px #ff7a1a,0 14px 44px rgba(255,106,0,.45)}
+.plat{gap:6px}
+.plat button{border:1px solid transparent;transition:background .2s,box-shadow .2s,color .2s}
+.plat button[data-pf="tg"]{color:#2AABEE;background:rgba(42,171,238,.1);border-color:rgba(42,171,238,.28)}
+.plat button[data-pf="max"]{color:#8F3FFF;background:rgba(143,63,255,.1);border-color:rgba(143,63,255,.3)}
+.plat button.on[data-pf="tg"]{background:linear-gradient(135deg,#2AABEE,#229ED9);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(42,171,238,.45)}
+.plat button.on[data-pf="max"]{background:linear-gradient(135deg,#8F3FFF,#5B35E0);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(143,63,255,.5)}
 </style>
 </head>
 <body>
