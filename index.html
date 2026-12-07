@@ -118,8 +118,8 @@ nav button.on{background:rgba(127,127,127,.22)}
 .wls{margin-top:6px;background:none;border:0;color:#fff;opacity:.6;font:inherit;font-size:13px;padding:10px}
 .wlx{position:absolute!important;top:12px;right:14px;background:rgba(255,255,255,.12);border:0;color:#fff;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;padding:0}
 html,body{overscroll-behavior-y:none}
-#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 4px);width:36px;height:36px;margin-left:-18px;border-radius:50%;background:var(--fg);color:var(--inv);display:grid;place-content:center;transform:translateY(-50px);opacity:0;z-index:40;font-size:18px;font-weight:700;pointer-events:none;transition:opacity .2s}
-#ptr.sp{animation:spin .8s linear infinite;opacity:1}
+
+
 @keyframes spin{to{rotate:360deg}}
 .lk{display:block;font-size:13px;margin:2px 0;color:var(--fg);text-decoration:underline;opacity:.85;word-break:break-all}
 .chips{gap:8px;overflow-x:auto;margin-top:14px;padding-bottom:2px}
@@ -262,6 +262,19 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 .tile::after{content:"›";font-size:28px;line-height:1;color:var(--mut);flex:none;padding-right:2px}
 .tile[data-k="hot"]{border-color:rgba(255,122,26,.55)}
 .tile[data-k="hot"] svg{background:linear-gradient(135deg,#ff9a2e,#ff5a00);color:#fff;box-shadow:0 8px 20px rgba(255,106,0,.4)}
+#pglow{position:fixed;left:0;right:0;top:0;height:200px;z-index:39;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.22),transparent 72%)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]) #pglow{background:radial-gradient(60% 100% at 50% 0%,rgba(0,0,0,.14),transparent 72%)}}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 52px);display:flex;align-items:center;gap:10px;padding:7px 18px 7px 7px;border-radius:30px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 10px 34px rgba(0,0,0,.3);transform:translate(-50%,-40px) scale(.9);opacity:0;z-index:40;pointer-events:none;transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .25s}
+#ptr .pw{position:relative;width:34px;height:34px;flex:none;display:block}
+#ptr .pr{width:34px;height:34px;display:block}
+#ptr .pbg{fill:none;stroke:var(--line);stroke-width:3}
+#ptr .pfg{fill:none;stroke:var(--fg);stroke-width:3;stroke-linecap:round;transform:rotate(-90deg);transform-origin:17px 17px}
+#ptr .pa{position:absolute;inset:0;margin:auto;width:16px;height:16px;fill:none;stroke:var(--fg);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s,opacity .2s}
+#ptr .pl{font-size:13px;font-weight:700;color:var(--fg);white-space:nowrap}
+#ptr.rdy .pfg{stroke:#ff7a1a}
+#ptr.rdy .pa{stroke:#ff7a1a}
+#ptr.sp .pr{animation:spin .8s linear infinite}
+#ptr.sp .pa{opacity:0}
 </style>
 </head>
 <body>
@@ -288,7 +301,7 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 <div class="wrap" id="v-prof" style="display:none;text-align:center;padding-top:30px"></div>
 <div class="md" id="md"><div class="sheet" id="sheet"></div></div>
 <div class="wl" id="wl"><div class="wlc"><button class="wlx" data-x="1" aria-label="Закрыть">×</button><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><h3>Наш Telegram-канал</h3><p>Новости рекламного рынка, интересные статьи, кейсы, спецпредложения и многое другое. Будьте в курсе вместе с gr agency.</p><div class="pl"><span>Новости</span><span>Статьи</span><span>Кейсы</span><span>Акции</span></div><a class="wlb" href="https://t.me/GR_Agency" target="_blank" rel="noopener" data-x="1">Перейти в канал</a><button class="wls" data-x="1">Позже</button></div></div>
-<div id="ptr">↓</div>
+<div id="pglow"></div><div id="ptr"><span class="pw"><svg class="pr" viewBox="0 0 34 34"><circle class="pbg" cx="17" cy="17" r="14"/><circle class="pfg" cx="17" cy="17" r="14"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="pl">Потяните вниз</span></div>
 <div class="cp" id="cp"></div>
 <nav>
   <button data-tab="cat" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Каталог</button>
@@ -526,10 +539,16 @@ $("bns").onclick=function(ev){var b=ev.target.closest("[data-b]");if(!b)return;v
 drawBn();
 fillCats();render();
 (function(){var seen=false;try{seen=localStorage.getItem("gr_wl")==="1"}catch(e){}if(seen)return;setTimeout(function(){$("wl").classList.add("on");try{localStorage.setItem("gr_wl","1")}catch(e){}},10000)})();
-(function(){var y0=null,d=0,P=$("ptr");
- document.addEventListener("touchstart",function(e){y0=(window.scrollY<=0&&!$("md").classList.contains("on")&&!$("wl").classList.contains("on"))?e.touches[0].clientY:null;d=0},{passive:true});
- document.addEventListener("touchmove",function(e){if(y0===null)return;d=e.touches[0].clientY-y0;if(d>0){P.style.opacity=Math.min(1,d/70);P.style.transform="translateY("+(Math.min(d,110)*.6)+"px) rotate("+(d*3)+"deg)"}else{y0=null;P.style.opacity=0}},{passive:true});
- document.addEventListener("touchend",function(){if(y0===null)return;if(d>80){P.classList.add("sp");P.style.transform="translateY(30px)";setTimeout(function(){location.reload()},400)}else{P.style.opacity=0;P.style.transform="translateY(-50px)"}y0=null;d=0})})();
+(function(){var P=$("ptr"),R=P.querySelector(".pfg"),A=P.querySelector(".pa"),L=P.querySelector(".pl"),G=$("pglow"),y0=null,d=0,busy=false,C=2*Math.PI*14;
+ R.style.strokeDasharray=C;R.style.strokeDashoffset=C;
+ function ui(d){var k=Math.min(d/90,1);P.style.opacity=Math.min(1,d/28);P.style.transform="translate(-50%,"+(Math.min(d,150)*.5-26)+"px) scale("+(.9+.1*k)+")";R.style.strokeDashoffset=C*(1-k);A.style.transform="rotate("+(k>=1?180:k*150)+"deg)";L.textContent=k>=1?"Отпустите для обновления":"Потяните вниз";P.classList.toggle("rdy",k>=1);G.style.opacity=k*.9}
+ function reset(){P.style.opacity=0;P.style.transform="translate(-50%,-40px) scale(.9)";G.style.opacity=0;R.style.strokeDashoffset=C}
+ document.addEventListener("touchstart",function(e){y0=(!busy&&window.scrollY<=0&&!$("md").classList.contains("on")&&!$("wl").classList.contains("on")&&!$("cp").classList.contains("on"))?e.touches[0].clientY:null;d=0},{passive:true});
+ document.addEventListener("touchmove",function(e){if(y0===null)return;d=e.touches[0].clientY-y0;if(d>0){P.style.transition="none";G.style.transition="none";ui(d)}else{y0=null;reset()}},{passive:true});
+ document.addEventListener("touchend",function(){if(y0===null)return;P.style.transition="";G.style.transition="";
+  if(d>90&&!busy){busy=true;P.classList.add("sp","rdy");L.textContent="Обновляем…";P.style.opacity=1;P.style.transform="translate(-50%,30px) scale(1)";G.style.opacity=1;R.style.strokeDashoffset=C*.7;setTimeout(function(){document.body.style.transition="opacity .25s";document.body.style.opacity=.35;setTimeout(function(){location.reload()},220)},700)}
+  else reset();
+  y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
 var chId=null,chMode="cum",geo={};
 function flame(){return'<svg class="fl" viewBox="0 0 24 24"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 .3 1.5 1 2 2 2-.5-3 0-6 1-8z"/></svg>'}
