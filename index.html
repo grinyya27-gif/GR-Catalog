@@ -222,6 +222,24 @@ a.b{display:grid;place-content:center;text-decoration:none;border:1.5px solid va
 .chb.on{background:var(--fg);color:var(--inv);border-color:var(--fg)}
 .chb.on svg{transform:rotate(180deg)}
 .chl2{margin-top:10px}
+.md{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);background:rgba(0,0,0,.6)}
+.md.on .sheet{animation:up .38s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(46px);opacity:0}to{transform:none;opacity:1}}
+.sheet{position:relative;max-width:520px;margin:0 auto;padding-top:30px;border:1px solid var(--line);border-bottom:0;border-radius:32px 32px 0 0;background:radial-gradient(120% 70% at 100% 0%,var(--glow),transparent 62%),radial-gradient(90% 60% at 0% 100%,var(--glow2),transparent 70%),var(--bg);box-shadow:0 -20px 60px rgba(0,0,0,.35)}
+.sheet::after{content:"";position:absolute;top:9px;left:50%;width:42px;height:4px;margin-left:-21px;border-radius:2px;background:var(--mut);opacity:.45}
+.hd2{display:flex;align-items:center;gap:10px}
+.hd2 b{font-size:21px;letter-spacing:-.4px}
+.hi{width:40px;height:40px;border-radius:13px;background:var(--fg);color:var(--inv);display:grid;place-content:center;box-shadow:0 8px 20px rgba(128,128,128,.3)}
+.hi svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sheet .sm{height:32px;padding:0 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.sheet .in{padding:14px;border-radius:14px;background:var(--card);transition:border-color .2s,box-shadow .2s}
+.sheet .in:focus{outline:0;border-color:var(--fg);box-shadow:0 0 0 3px rgba(128,128,128,.25)}
+.sheet .ar{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-top:8px;background:var(--glass)}
+.sheet .ar:last-child{background:var(--fg);color:var(--inv);border-color:var(--fg);box-shadow:0 10px 28px rgba(128,128,128,.3)}
+.sheet .ar:last-child .sub{color:inherit;opacity:.7}
+.sheet .b.fill,.sheet .wlb{display:block;padding:16px;border-radius:18px;border:0;font-weight:700;font-size:15px;text-align:center;background:linear-gradient(135deg,var(--fg),color-mix(in srgb,var(--fg) 70%,var(--bg)))!important;color:var(--inv)!important;box-shadow:0 10px 28px rgba(128,128,128,.32)}
+.sheet .btns{margin-top:14px}
+.sheet .sub{line-height:1.45}
 </style>
 </head>
 <body>
@@ -340,7 +358,7 @@ function openCart(){var it=D.filter(function(d){return sel[d.id]}),sum=0,rc=0;
  it.forEach(function(d){sum+=pr(d);rc+=d.reach});
  if(!it.length){$("md").classList.remove("on");return}
  var txt="Здравствуйте! Хочу заказать рекламу:\n"+it.map(function(d){return"• "+d.name+" ("+F[fmt[d.id]||0]+", ~"+n(pr(d))+" ₽)"}).join("\n")+"\nИтого: ~"+n(sum)+" ₽\nСуммарный охват: "+n(rc);
- $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Корзина</b><button class="sm" data-c="1">Закрыть</button></div><div style="margin-top:8px">'+
+ $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd2"><span class="hi"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><b>Корзина</b></div><button class="sm" data-c="1">Закрыть</button></div><div style="margin-top:8px">'+
  it.map(function(d){return'<div class="ar"><div style="min-width:0"><b>'+esc(d.name)+'</b><div class="sub">'+F[fmt[d.id]||0]+' · охват '+n(d.reach)+'</div></div><div style="display:flex;align-items:center;gap:10px;flex:none"><b>~'+n(pr(d))+' ₽</b><button class="sm" data-rm="'+esc(d.id)+'">×</button></div></div>'}).join("")+
  '<div class="ar"><span>Суммарный охват</span><b>'+n(rc)+'</b></div><div class="ar"><span>Сумма</span><b style="font-size:18px">~'+n(sum)+' ₽</b></div></div>'+
  '<a class="wlb" data-ord="1" style="background:var(--fg);color:var(--inv);margin-top:14px;text-align:center" href="https://t.me/agent_gr?text='+encodeURIComponent(txt)+'" target="_blank" rel="noopener">Заказать рекламу</a>';
@@ -449,7 +467,7 @@ function drawPk(){var e=$("pks"),on=tab==="pick";
  else{e.innerHTML='<button class="sm" data-k="" style="margin-top:14px">← Все подборки</button>';$("h2t").textContent=PK.filter(function(k){return k[0]===pk})[0][1]}}
 $("pks").onclick=function(ev){var b=ev.target.closest("[data-k]");if(!b)return;pk=b.dataset.k||null;$("q").value="";drawPk();render();window.scrollTo(0,0)};
 function openReq(){
- $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Добавить канал</b><button class="sm" data-c="1">Закрыть</button></div><div class="sub" style="margin-top:4px">Регистрация не нужна. Заявку можно отправить по почте</div>'+fld("r_link","Ссылка на канал (t.me/… или max.ru/…)","")+fld("r_p0","Цена 1/24, ₽","")+fld("r_p1","Цена 2/48, ₽","")+fld("r_p2","Цена 3/Месяц, ₽","")+fld("r_name","Название (необязательно)","")+fld("r_ct","Ваш контакт @username (необязательно)","")+'<div id="re" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-r="1">Подготовить письмо</button></div>';$("md").classList.add("on")}
+ $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd2"><span class="hi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>Добавить канал</b></div><button class="sm" data-c="1">Закрыть</button></div><div class="sub" style="margin-top:4px">Регистрация не нужна. Заявку можно отправить по почте</div>'+fld("r_link","Ссылка на канал (t.me/… или max.ru/…)","")+fld("r_p0","Цена 1/24, ₽","")+fld("r_p1","Цена 2/48, ₽","")+fld("r_p2","Цена 3/Месяц, ₽","")+fld("r_name","Название (необязательно)","")+fld("r_ct","Ваш контакт @username (необязательно)","")+'<div id="re" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-r="1">Подготовить письмо</button></div>';$("md").classList.add("on")}
 function sendReq(){
  var lk=channelLink(val("r_link")),nm=val("r_name"),ct=val("r_ct"),er=$("re"),p=[0,1,2].map(function(i){return Math.round(num("r_p"+i))});
  if(!lk){er.textContent="Вставьте ссылку на канал вида t.me/… или max.ru/…";return}
