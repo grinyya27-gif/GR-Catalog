@@ -347,6 +347,12 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
 .bn.img{padding:0;background:#000;border:1px solid rgba(255,255,255,.12);overflow:hidden}
 .bn.img::before{display:none}
 .bn.img img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none}
+.sim{width:100%;display:flex;align-items:center;gap:12px;padding:10px 12px;margin-top:8px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--fg);font:inherit;text-align:left}
+.sim .ava{width:42px;height:42px;font-size:15px;overflow:hidden;flex:none}
+.sim>div:nth-child(2){flex:1;min-width:0}
+.sim b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sim small{color:var(--mut);font-size:11px}
+.sim .sp{flex:none;font-size:13px;overflow:visible}
 </style>
 </head>
 <body>
@@ -467,7 +473,7 @@ $("list").onclick=function(e){
 function openCart(){var it=D.filter(function(d){return sel[d.id]}),sum=0,rc=0;
  it.forEach(function(d){sum+=pr(d);rc+=d.reach});
  if(!it.length){$("md").classList.remove("on");return}
- var txt="Здравствуйте! Хочу заказать рекламу:\n"+it.map(function(d){return"• "+d.name+" ("+F[fmt[d.id]||0]+", ~"+n(pr(d))+" ₽)"}).join("\n")+"\nИтого: ~"+n(sum)+" ₽\nСуммарный охват: "+n(rc);
+ var txt="Здравствуйте! Хочу заказать рекламу:\n"+it.map(function(d){return"• "+d.name+" ("+F[fmt[d.id]||0]+", ~"+n(pr(d))+" ₽)"}).join("\n")+"\nИтого: ~"+n(sum)+" ₽\nСуммарный охват: "+n(rc)+clientLine();
  $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd2"><span class="hi"><svg viewBox="0 0 24 24"><path d="M6 8h12l1 12H5z"/><path d="M9 8a3 3 0 0 1 6 0"/></svg></span><b>Корзина</b></div><button class="sm" data-c="1">Закрыть</button></div><div style="margin-top:8px">'+
  it.map(function(d){return'<div class="ar"><div style="min-width:0"><b>'+esc(d.name)+'</b><div class="sub">'+F[fmt[d.id]||0]+' · охват '+n(d.reach)+'</div></div><div style="display:flex;align-items:center;gap:10px;flex:none"><b>~'+n(pr(d))+' ₽</b><button class="sm" data-rm="'+esc(d.id)+'">×</button></div></div>'}).join("")+
  '<div class="ar"><span>Суммарный охват</span><b>'+n(rc)+'</b></div><div class="ar"><span>Сумма</span><b style="font-size:18px">~'+n(sum)+' ₽</b></div></div>'+
@@ -659,6 +665,12 @@ function bindChart(){var h=$("chh");if(!h)return;
  markAt(geo.cum?6:3)}
 var IC={u:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3 3 0 0 1 0 5.6M18 14.6c1.7.7 3 2.3 3 5.4"/>',e:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',t:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',c:'<circle cx="12" cy="12" r="9"/><path d="M9 14.5c0 1 1.2 1.5 3 1.5s3-.6 3-1.7c0-2.5-6-1.2-6-3.6 0-1 1.2-1.7 3-1.7s3 .6 3 1.6M12 6.5V8M12 16v1.5"/>'};
 function stat(i,l,v){return'<div class="st"><svg viewBox="0 0 24 24">'+IC[i]+'</svg><small>'+l+'</small><b>'+v+'</b></div>'}
+function similarHtml(d){var ids=channelCategories(d),pm=d.pf==="max",lg=legacyCategory(d);
+ var c=D.filter(function(x){if(x.id===d.id||(x.pf==="max")!==pm)return false;var k=channelCategories(x);return ids.length?k.some(function(i){return ids.includes(i)}):(!!lg&&legacyCategory(x)===lg)}).map(function(x){var k=channelCategories(x),sh=k.filter(function(i){return ids.includes(i)}).length;return{x:x,sh:sh,df:Math.abs(Math.log((x.subs+1)/(d.subs+1)))}});
+ c.sort(function(a,b){return b.sh-a.sh||a.df-b.df});c=c.slice(0,4);
+ if(!c.length)return"";
+ return'<div class="sec"><div class="sh"><b>Похожие каналы</b></div>'+c.map(function(o){var x=o.x;return'<button class="sim" data-co="'+esc(x.id)+'"><div class="ava">'+avInner(x.av,x.name)+'</div><div><b>'+esc(x.name)+'</b><small>'+n(x.subs)+' подписчиков · охват '+n(x.reach)+'</small></div><b class="sp">от '+n(Math.round(x.p[0]*(1-(x.hot||0)/100)))+' ₽</b></button>'}).join("")+'</div>'}
+function clientLine(){try{var u=window.Telegram.WebApp.initDataUnsafe.user;if(u)return"\nКлиент: "+(u.username?"@"+u.username:(u.first_name||""))}catch(e){}return""}
 function openCh(id){var d=D.find(function(x){return x.id===id});if(!d)return;chId=id;
  var f=fmt[id]||0,p=$("cp"),st=p.scrollTop,lk=/^https:[/][/]/i.test(d.link||""),m=viewsCurve(d);
  p.innerHTML='<div class="cpi">'+
@@ -668,10 +680,11 @@ function openCh(id){var d=D.find(function(x){return x.id===id});if(!d)return;chI
  '<div class="sec"><div class="sh"><b>Динамика просмотров</b><div class="tg2"><button data-cm="cum" class="'+(chMode==="cum"?'on':'')+'">Всего</button><button data-cm="hr" class="'+(chMode==="hr"?'on':'')+'">По часам</button></div></div><div class="chart">'+chartHtml(d)+'</div>'+
  '<div class="ms">'+[1,6,24].map(function(h){return'<div><b>'+n(Math.round(m.cum[h]))+'</b><small>за '+h+' ч · '+Math.round(m.cum[h]/d.reach*100)+'%</small></div>'}).join("")+'</div><div class="note">Расчётная динамика на основе среднего охвата поста. Фактические значения могут отличаться.</div></div>'+
  '<div class="sec"><div class="sh"><b>Формат размещения</b>'+(d.hot?'<span class="bdg nw">−'+d.hot+'%</span>':'')+'</div>'+
- F.map(function(x,i){var v=Math.round(d.p[i]*(1-(d.hot||0)/100));return'<button class="fr'+(f===i?' on':'')+'" data-cf="'+i+'"><span>'+x+'</span><b>'+(d.hot?'<s>'+n(d.p[i])+'</s> ':'')+'~'+n(v)+' ₽</b></button>'}).join("")+'</div></div>'+
+ F.map(function(x,i){var v=Math.round(d.p[i]*(1-(d.hot||0)/100));return'<button class="fr'+(f===i?' on':'')+'" data-cf="'+i+'"><span>'+x+'</span><b>'+(d.hot?'<s>'+n(d.p[i])+'</s> ':'')+'~'+n(v)+' ₽</b></button>'}).join("")+'</div>'+similarHtml(d)+'</div>'+
  '<div class="cbar"><button class="b fill" data-cs="1">'+(sel[id]?'Убрать из корзины':'Добавить в корзину')+'</button>'+(lk?'<a class="b" href="'+esc(d.link)+'" target="_blank" rel="noopener">Открыть канал</a>':'')+'</div>';
  p.classList.add("on");document.body.classList.add("cpo");p.scrollTop=st;bindChart()}
-$("cp").onclick=function(e){var t=e.target.closest("[data-cx],[data-cf],[data-cs],[data-cm]");if(!t)return;
+$("cp").onclick=function(e){var t=e.target.closest("[data-cx],[data-cf],[data-cs],[data-cm],[data-co]");if(!t)return;
+ if(t.dataset.co!==undefined){openCh(t.dataset.co);$("cp").scrollTop=0;return}
  if(t.dataset.cx!==undefined){$("cp").classList.remove("on");chId=null;return}
  if(t.dataset.cm!==undefined)chMode=t.dataset.cm;else if(t.dataset.cf!==undefined)fmt[chId]=+t.dataset.cf;else sel[chId]=!sel[chId];
  render();openCh(chId)};
