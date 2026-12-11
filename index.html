@@ -355,9 +355,13 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
 .sim .sp{flex:none;font-size:13px;overflow:visible}
 
 /* Channel application: use the same palette and shapes as the catalog. */
-.md.req-open{bottom:var(--req-keyboard,0px)}
-body:has(.md.req-open.on){overflow:hidden}
-.sheet.req-sheet{padding:27px clamp(16px,5vw,25px) calc(18px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 10px - env(safe-area-inset-top,0px));overscroll-behavior:contain;color:var(--fg)}
+/* Only the form follows the visual viewport; do not combine this with a keyboard inset. */
+.md.req-open{top:var(--req-top,0px);bottom:auto;height:100vh;height:var(--req-height,100dvh);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.req-active,html.req-active body{overflow:hidden;overscroll-behavior:none}
+html.req-active .wl{display:none}
+.md.req-open.on .sheet{animation:none}
+.sheet.req-sheet{padding:27px clamp(16px,5vw,25px) calc(18px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 8px);min-height:0;overscroll-behavior:contain;overflow-anchor:none;color:var(--fg)}
+.req-open.req-typing .req-sheet{padding-block-end:12px}
 .sheet.req-sheet:focus{outline:none}
 .req-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .req-head .hi{width:46px;height:46px;border-radius:15px;box-shadow:none}
@@ -382,7 +386,6 @@ body:has(.md.req-open.on){overflow:hidden}
 .req-close:focus-visible,.req-send:focus-visible,.req-alt:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
 .req-actions{display:grid;gap:6px;margin-top:18px}
 .req-alt{display:grid;place-items:center;min-height:44px;color:var(--fg);font-weight:600;text-align:center}
-@media (prefers-reduced-motion:reduce){.md.req-open.on .sheet{animation:none}}
 </style>
 </head>
 <body>
@@ -622,9 +625,36 @@ var reqIcons={
  send:'<path d="M21 3 10 14m11-11-7 18-4-7-7-4 18-7Z"/>', done:'<path d="m5 12 4 4L19 6"/>'};
 function reqHeading(icon,title,lead){return '<div class="req-head"><span class="hi">'+reqIcon(reqIcons[icon])+'</span><button class="req-close" type="button" data-c="1" aria-label="Закрыть">'+reqIcon(reqIcons.close)+'</button></div><h2 class="req-title" id="req-title">'+title+'</h2><p class="req-lead" id="req-lead">'+lead+'</p>'}
 function reqField(id,label,placeholder,icon,attrs){return '<div class="req-field"><label for="'+id+'">'+label+'</label><div class="req-input">'+reqIcon(reqIcons[icon])+'<input id="'+id+'" name="'+id+'" type="text" placeholder="'+placeholder+'" aria-describedby="'+id+'_err" required '+attrs+'></div><small id="'+id+'_err" aria-live="polite"></small></div>'}
-function reqKeyboard(){var m=$("md"),v=window.visualViewport;if(v&&m.classList.contains("req-open"))m.style.setProperty("--req-keyboard",Math.max(0,window.innerHeight-v.height-v.offsetTop)+"px")}
+var reqResizeFrame=0;
+function reqKeyboard(){
+ if(reqResizeFrame||!$("md").classList.contains("req-open"))return;
+ reqResizeFrame=requestAnimationFrame(function(){
+  reqResizeFrame=0;
+  var m=$("md"),sh=$("sheet"),v=window.visualViewport;
+  if(!m.classList.contains("req-open"))return;
+  var height=v&&v.height>0?v.height:window.innerHeight;
+  if(height>0){m.style.setProperty("--req-top",Math.max(0,v&&v.height>0?v.offsetTop:0)+"px");m.style.setProperty("--req-height",height+"px")}
+  var el=document.activeElement,typing=el&&el.tagName==="INPUT"&&sh.contains(el);
+  m.classList.toggle("req-typing",!!typing);
+  if(!typing)return;
+  // Scroll within the sheet only. scrollIntoView can move the page in Telegram's iOS WebView.
+  var box=el.closest(".req-field").getBoundingClientRect(),area=sh.getBoundingClientRect(),pad=10;
+  if(box.bottom>area.bottom-pad)sh.scrollTop+=box.bottom-area.bottom+pad;
+  else if(box.top<area.top+pad)sh.scrollTop-=area.top+pad-box.top;
+ });
+}
+window.addEventListener("resize",reqKeyboard);
 if(window.visualViewport){window.visualViewport.addEventListener("resize",reqKeyboard);window.visualViewport.addEventListener("scroll",reqKeyboard)}
-function reqClose(){var m=$("md"),sh=$("sheet");m.classList.remove("on","req-open");m.style.removeProperty("--req-keyboard");sh.classList.remove("req-sheet");["role","aria-modal","aria-labelledby","aria-describedby"].forEach(function(a){sh.removeAttribute(a)});if(reqReturnFocus&&reqReturnFocus.isConnected)reqReturnFocus.focus({preventScroll:true});reqReturnFocus=null}
+$("sheet").addEventListener("focusin",reqKeyboard);
+$("sheet").addEventListener("focusout",reqKeyboard);
+function reqClose(){
+ var m=$("md"),sh=$("sheet"),active=document.activeElement;
+ if(active&&active.tagName==="INPUT"&&sh.contains(active))active.blur();
+ m.classList.remove("on","req-open","req-typing");document.documentElement.classList.remove("req-active");
+ m.style.removeProperty("--req-top");m.style.removeProperty("--req-height");
+ sh.classList.remove("req-sheet");["role","aria-modal","aria-labelledby","aria-describedby"].forEach(function(a){sh.removeAttribute(a)});
+ if(reqReturnFocus&&reqReturnFocus.isConnected)reqReturnFocus.focus({preventScroll:true});reqReturnFocus=null;
+}
 function openReq(){
  if($("md").classList.contains("req-open"))return;
  reqReturnFocus=document.activeElement;
@@ -636,7 +666,7 @@ function openReq(){
  '<p id="req-error" class="req-error" role="alert"></p><button class="b fill req-send" type="submit">'+reqIcon(reqIcons.send)+'<span>Отправить заявку</span></button></form>';
  sh.classList.add("req-sheet");sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-labelledby","req-title");sh.setAttribute("aria-describedby","req-lead");
  var form=$("req-form");form.addEventListener("submit",sendReq);form.addEventListener("input",function(e){if($(e.target.id+"_err")){reqMark(e.target.id,"");$("req-error").textContent=""}});
- m.classList.add("on","req-open");reqKeyboard();sh.scrollTop=0;sh.focus({preventScroll:true});
+ document.documentElement.classList.add("req-active");m.classList.add("on","req-open");reqKeyboard();sh.scrollTop=0;sh.focus({preventScroll:true});
 }
 function reqMark(id,msg){$(id+"_err").textContent=msg;if(msg)$(id).setAttribute("aria-invalid","true");else $(id).removeAttribute("aria-invalid")}
 function reqResult(icon,title,lead,actions){var sh=$("sheet");sh.innerHTML=reqHeading(icon,title,lead)+'<div class="req-actions">'+actions+'</div>';sh.scrollTop=0;sh.focus({preventScroll:true})}
@@ -644,7 +674,7 @@ function sendReq(ev){
  ev.preventDefault();var form=ev.currentTarget,bt=form.querySelector('button[type="submit"]'),er=$("req-error");if(bt.disabled)return;
  var nm=val("r_name"),lk=channelLink(val("r_link")),ct=val("r_ct");
  var errors={r_name:!nm?"Укажите название канала.":nm.length>160?"Не более 160 символов.":"",r_link:lk?"":"Введите ссылку вида t.me/… или max.ru/…",r_ct:/^@[A-Za-z0-9_]{5,32}$/.test(ct)?"":"Введите Telegram-логин с @, например @username."};
- var first="";Object.keys(errors).forEach(function(id){reqMark(id,errors[id]);if(!first&&errors[id])first=id});if(first){$(first).focus();return}
+ var first="";Object.keys(errors).forEach(function(id){reqMark(id,errors[id]);if(!first&&errors[id])first=id});if(first){$(first).focus({preventScroll:true});reqKeyboard();return}
  var hello="Здравствуйте! Хочу добавить канал в каталог.",details=["Название: "+nm,"Ссылка: "+lk,"Контакт: "+ct].join("\n"),body=hello+"\n\n"+details;
  if(API_URL){
   bt.disabled=true;bt.querySelector("span").textContent="Отправляем…";er.textContent="";
@@ -662,7 +692,8 @@ $("md").addEventListener("keydown",function(ev){
  if(ev.shiftKey&&(active===first||active===sh)){ev.preventDefault();last.focus()}else if(!ev.shiftKey&&active===last){ev.preventDefault();first.focus()}
 });
 $("md").onclick=function(ev){var t=ev.target;
- if(t.id==="md"||t.closest("[data-c]")){if(this.classList.contains("req-open"))reqClose();else this.classList.remove("on")}
+ if(t.closest("[data-c]")){if(this.classList.contains("req-open"))reqClose();else this.classList.remove("on")}
+ else if(t.id==="md"){if(!this.classList.contains("req-open"))this.classList.remove("on")}
  else if(t.closest("[data-req-tg]")){var a=t.closest("[data-req-tg]"),tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.initData&&tg.openTelegramLink){ev.preventDefault();tg.openTelegramLink(a.href)}}
  else if(t.dataset.g){this.classList.remove("on");setTab("prof")}
  else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){if(API_URL&&hasTgUser()){ev.preventDefault();var bt=t,old=bt.textContent;bt.textContent="Отправляем…";
@@ -693,7 +724,7 @@ $("bns").onclick=function(ev){var b=ev.target.closest("[data-b]");if(!b)return;v
  else if(a.indexOf("ch:")===0){var id=a.slice(3),c=D.find(function(x){return x.id===id})||D.find(function(x){return x.name==="Финансовый Эксперт"});if(c)openCh(c.id)}};
 drawBn();
 fillCats();render();
-(function(){var seen=false;try{seen=localStorage.getItem("gr_wl")==="1"}catch(e){}if(seen)return;setTimeout(function(){$("wl").classList.add("on");try{localStorage.setItem("gr_wl","1")}catch(e){}},10000)})();
+(function(){var seen=false;try{seen=localStorage.getItem("gr_wl")==="1"}catch(e){}if(seen)return;setTimeout(function(){if($("md").classList.contains("req-open"))return;$("wl").classList.add("on");try{localStorage.setItem("gr_wl","1")}catch(e){}},10000)})();
 (function(){var P=$("ptr"),R=P.querySelector(".pfg"),A=P.querySelector(".pa"),L=P.querySelector(".pl"),G=$("pglow"),y0=null,d=0,busy=false,C=2*Math.PI*14;
  R.style.strokeDasharray=C;R.style.strokeDashoffset=C;
  function ui(d){var k=Math.min(d/90,1);P.style.opacity=Math.min(1,d/28);P.style.transform="translate(-50%,"+(Math.min(d,150)*.5-26)+"px) scale("+(.9+.1*k)+")";R.style.strokeDashoffset=C*(1-k);A.style.transform="rotate("+(k>=1?180:k*150)+"deg)";L.textContent=k>=1?"Отпустите для обновления":"Потяните вниз";P.classList.toggle("rdy",k>=1);G.style.opacity=k*.9}
@@ -701,7 +732,7 @@ fillCats();render();
  document.addEventListener("touchstart",function(e){y0=(!busy&&window.scrollY<=0&&!$("md").classList.contains("on")&&!$("wl").classList.contains("on")&&!$("cp").classList.contains("on"))?e.touches[0].clientY:null;d=0},{passive:true});
  document.addEventListener("touchmove",function(e){if(y0===null)return;d=e.touches[0].clientY-y0;if(d>0){P.style.transition="none";G.style.transition="none";ui(d)}else{y0=null;reset()}},{passive:true});
  document.addEventListener("touchend",function(){if(y0===null)return;P.style.transition="";G.style.transition="";
-  if(d>90&&!busy){busy=true;P.classList.add("sp","rdy");L.textContent="Обновляем…";P.style.opacity=1;P.style.transform="translate(-50%,30px) scale(1)";G.style.opacity=1;R.style.strokeDashoffset=C*.7;try{sessionStorage.setItem("gr_rf","1")}catch(e){}setTimeout(function(){location.reload()},650)}
+  if(d>90&&!busy){busy=true;P.classList.add("sp","rdy");L.textContent="Обновляем…";P.style.opacity=1;P.style.transform="translate(-50%,30px) scale(1)";G.style.opacity=1;R.style.strokeDashoffset=C*.7;try{sessionStorage.setItem("gr_rf","1")}catch(e){}setTimeout(function(){if($("md").classList.contains("req-open")){busy=false;P.classList.remove("sp","rdy");reset();try{sessionStorage.removeItem("gr_rf")}catch(e){};return}location.reload()},650)}
   else reset();
   y0=null;d=0})})();
 $("wl").onclick=function(ev){if(ev.target.id==="wl"||ev.target.dataset.x)$("wl").classList.remove("on")};
