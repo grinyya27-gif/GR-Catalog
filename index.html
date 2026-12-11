@@ -353,6 +353,36 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
 .sim b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sim small{color:var(--mut);font-size:11px}
 .sim .sp{flex:none;font-size:13px;overflow:visible}
+
+/* Channel application: use the same palette and shapes as the catalog. */
+.md.req-open{bottom:var(--req-keyboard,0px)}
+body:has(.md.req-open.on){overflow:hidden}
+.sheet.req-sheet{padding:27px clamp(16px,5vw,25px) calc(18px + env(safe-area-inset-bottom,0px));max-height:calc(100% - 10px - env(safe-area-inset-top,0px));overscroll-behavior:contain;color:var(--fg)}
+.sheet.req-sheet:focus{outline:none}
+.req-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.req-head .hi{width:46px;height:46px;border-radius:15px;box-shadow:none}
+.req-close{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer;padding:0}
+.req-icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.req-title{font-size:clamp(23px,6.6vw,29px);line-height:1.13;letter-spacing:-.7px;margin:12px 0 5px}
+.req-lead{font-size:15px;line-height:1.45;color:var(--mut);margin:0}
+.req-form{display:grid;gap:13px;margin-top:18px}
+.req-field{display:grid;gap:6px;min-width:0}
+.req-field label{font-size:14px;font-weight:700}
+.req-input{display:flex;align-items:center;gap:10px;min-height:50px;padding:0 12px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--mut)}
+.req-input:focus-within{border-color:var(--fg);outline:2px solid var(--fg);outline-offset:1px}
+.req-input:has([aria-invalid="true"]){border-color:var(--fg)}
+.req-input input{width:100%;min-width:0;min-height:48px;padding:7px 0;font:500 16px/1.3 Montserrat,-apple-system,Arial,sans-serif;background:transparent;color:var(--fg);border:0;outline:0;scroll-margin-block:14px}
+.req-input input::placeholder{color:var(--mut);opacity:1}
+.req-field small,.req-error{font-size:13px;line-height:1.4;margin:0}
+.req-field small{color:var(--mut)}
+.req-field small:empty,.req-error:empty{display:none}
+.req-field small:not(:empty),.req-error{color:var(--fg);font-weight:600}
+.sheet .req-send.b.fill,.sheet .req-send.wlb{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;padding:12px 14px;font-size:16px;box-shadow:none;cursor:pointer}
+.req-send:disabled{opacity:.68;cursor:progress}
+.req-close:focus-visible,.req-send:focus-visible,.req-alt:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.req-actions{display:grid;gap:6px;margin-top:18px}
+.req-alt{display:grid;place-items:center;min-height:44px;color:var(--fg);font-weight:600;text-align:center}
+@media (prefers-reduced-motion:reduce){.md.req-open.on .sheet{animation:none}}
 </style>
 </head>
 <body>
@@ -380,7 +410,7 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
   <div id="list"></div></div>
 </div>
 <div class="wrap" id="v-prof" style="display:none;text-align:center;padding-top:30px"></div>
-<div class="md" id="md"><div class="sheet" id="sheet"></div></div>
+<div class="md" id="md"><div class="sheet" id="sheet" tabindex="-1"></div></div>
 <div class="wl" id="wl"><div class="wlc"><button class="wlx" data-x="1" aria-label="Закрыть">×</button><svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg><h3>Наш Telegram-канал</h3><p>Новости рекламного рынка, интересные статьи, кейсы, спецпредложения и многое другое. Будьте в курсе вместе с gr agency.</p><div class="pl"><span>Новости</span><span>Статьи</span><span>Кейсы</span><span>Акции</span></div><a class="wlb" href="https://t.me/GR_Agency" target="_blank" rel="noopener" data-x="1">Перейти в канал</a><button class="wls" data-x="1">Позже</button></div></div>
 <div id="pglow"></div><div id="ptr"><span class="pw"><svg class="pr" viewBox="0 0 34 34"><circle class="pbg" cx="17" cy="17" r="14"/><circle class="pfg" cx="17" cy="17" r="14"/></svg><svg class="pa" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span><span class="pl">Потяните вниз</span></div>
 <div class="cp" id="cp"></div>
@@ -582,24 +612,62 @@ function drawPk(){var e=$("pks"),on=tab==="pick";
  if(!pk){$("h2t").textContent="Подборки";e.innerHTML='<div class="bar"><h2>Подборки</h2></div><div class="tiles">'+PK.map(function(k){var c=k[2](D.filter(function(d){return(d.pf==="max"?"max":"tg")===plat})).length;return'<button class="tile" data-k="'+k[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+k[3]+'</svg><span><b>'+k[1]+'</b><small>'+c+' '+pl(c)+'</small></span></button>'}).join("")+'</div>';}
  else{e.innerHTML='<button class="sm" data-k="" style="margin-top:14px">← Все подборки</button>';$("h2t").textContent=PK.filter(function(k){return k[0]===pk})[0][1]}}
 $("pks").onclick=function(ev){var b=ev.target.closest("[data-k]");if(!b)return;pk=b.dataset.k||null;$("q").value="";drawPk();render();window.scrollTo(0,0)};
+var reqReturnFocus=null;
+function reqIcon(path){return '<svg class="req-icon" viewBox="0 0 24 24" aria-hidden="true">'+path+'</svg>'}
+var reqIcons={
+ add:'<path d="M12 5v14M5 12h14"/>', close:'<path d="m6 6 12 12M18 6 6 18"/>',
+ name:'<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M8 10h8m-8 4h5"/>',
+ link:'<path d="M10 13.5a3.5 3.5 0 0 0 5 .3l3.5-3.5a3.5 3.5 0 0 0-5-5L12 6.8m2 3.7a3.5 3.5 0 0 0-5-.3l-3.5 3.5a3.5 3.5 0 0 0 5 5l1.5-1.5"/>',
+ contact:'<circle cx="11.5" cy="11.5" r="3"/><path d="M14.5 11.5v1a2 2 0 0 0 4 0v-1a7 7 0 1 0-7 7h3"/>',
+ send:'<path d="M21 3 10 14m11-11-7 18-4-7-7-4 18-7Z"/>', done:'<path d="m5 12 4 4L19 6"/>'};
+function reqHeading(icon,title,lead){return '<div class="req-head"><span class="hi">'+reqIcon(reqIcons[icon])+'</span><button class="req-close" type="button" data-c="1" aria-label="Закрыть">'+reqIcon(reqIcons.close)+'</button></div><h2 class="req-title" id="req-title">'+title+'</h2><p class="req-lead" id="req-lead">'+lead+'</p>'}
+function reqField(id,label,placeholder,icon,attrs){return '<div class="req-field"><label for="'+id+'">'+label+'</label><div class="req-input">'+reqIcon(reqIcons[icon])+'<input id="'+id+'" name="'+id+'" type="text" placeholder="'+placeholder+'" aria-describedby="'+id+'_err" required '+attrs+'></div><small id="'+id+'_err" aria-live="polite"></small></div>'}
+function reqKeyboard(){var m=$("md"),v=window.visualViewport;if(v&&m.classList.contains("req-open"))m.style.setProperty("--req-keyboard",Math.max(0,window.innerHeight-v.height-v.offsetTop)+"px")}
+if(window.visualViewport){window.visualViewport.addEventListener("resize",reqKeyboard);window.visualViewport.addEventListener("scroll",reqKeyboard)}
+function reqClose(){var m=$("md"),sh=$("sheet");m.classList.remove("on","req-open");m.style.removeProperty("--req-keyboard");sh.classList.remove("req-sheet");["role","aria-modal","aria-labelledby","aria-describedby"].forEach(function(a){sh.removeAttribute(a)});if(reqReturnFocus&&reqReturnFocus.isConnected)reqReturnFocus.focus({preventScroll:true});reqReturnFocus=null}
 function openReq(){
- $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd2"><span class="hi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>Добавить канал</b></div><button class="sm" data-c="1">Закрыть</button></div><div class="sub" style="margin-top:4px">Регистрация не нужна. Заявку можно отправить по почте</div>'+fld("r_link","Ссылка на канал (t.me/… или max.ru/…)","")+fld("r_p0","Цена 1/24, ₽","")+fld("r_p1","Цена 2/48, ₽","")+fld("r_p2","Цена 3/Месяц, ₽","")+fld("r_name","Название (необязательно)","")+fld("r_ct","Ваш контакт @username (необязательно)","")+'<div id="re" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-r="1">Подготовить письмо</button></div>';$("md").classList.add("on")}
-function sendReq(){
- var lk=channelLink(val("r_link")),nm=val("r_name"),ct=val("r_ct"),er=$("re"),p=[0,1,2].map(function(i){return Math.round(num("r_p"+i))});
- if(!lk){er.textContent="Вставьте ссылку на канал вида t.me/… или max.ru/…";return}
- if(!p.every(function(x){return x>0&&x<=1e9})){er.textContent="Укажите цену для всех трёх форматов: 1/24, 2/48, 3/Месяц";return}
- if(ct&&!/^@[A-Za-z0-9_]{5,32}$/.test(ct)){er.textContent="Контакт должен начинаться с @, например @username";return}
- if(nm.length>160){er.textContent="Название не длиннее 160 символов";return}
- var body=["Заявка на добавление канала",/max[.]ru/.test(lk)?"Платформа: MAX":"Платформа: Telegram",nm,lk,"1/24: "+n(p[0])+" ₽","2/48: "+n(p[1])+" ₽","3/Месяц: "+n(p[2])+" ₽",ct].filter(Boolean).join("\n");
- if(API_URL){var bt=document.querySelector("#sheet [data-r]");if(bt){bt.disabled=true;bt.textContent="Отправляем…"}
-  sendRemote("request",body+clientLine()).then(function(){$("sheet").innerHTML='<div style="text-align:center;padding:20px 0"><b style="font-size:18px">Заявка отправлена</b><div class="sub" style="margin:8px 0 16px">Администратор проверит её и добавит канал в каталог</div><button class="b fill" data-c="1" style="width:100%">Готово</button></div>'}).catch(function(){if(bt){bt.disabled=false;bt.textContent="Отправить заявку"}er.textContent="Не удалось отправить. Попробуйте ещё раз позже."});return}
- var to="mailto:gr.team@mail.ru?subject="+encodeURIComponent("Заявка на добавление канала")+"&body="+encodeURIComponent(body);
- $("sheet").innerHTML='<div style="text-align:center;padding:16px 0"><b style="font-size:18px">Письмо готово к отправке</b><div class="sub" style="margin:8px 0 16px">Откройте почтовое приложение и нажмите «Отправить». Администратор проверит заявку.</div><a class="wlb" style="background:var(--fg);color:var(--inv)" href="'+esc(to)+'">Открыть письмо</a><button class="sm" data-c="1" style="margin-top:8px">Закрыть</button></div>';
+ if($("md").classList.contains("req-open"))return;
+ reqReturnFocus=document.activeElement;
+ var sh=$("sheet"),m=$("md");
+ sh.innerHTML=reqHeading("add","Добавить канал","Оставьте данные канала — мы проверим заявку и свяжемся с вами в Telegram.")+'<form class="req-form" id="req-form" novalidate>'+
+ reqField("r_name","Название канала","Как называется канал?","name",'maxlength="160" enterkeyhint="next"')+
+ reqField("r_link","Ссылка на канал","t.me/канал или max.ru/канал","link",'maxlength="270" inputmode="url" autocapitalize="off" spellcheck="false" enterkeyhint="next"')+
+ reqField("r_ct","Контакт в Telegram","@логин","contact",'maxlength="33" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send"')+
+ '<p id="req-error" class="req-error" role="alert"></p><button class="b fill req-send" type="submit">'+reqIcon(reqIcons.send)+'<span>Отправить заявку</span></button></form>';
+ sh.classList.add("req-sheet");sh.setAttribute("role","dialog");sh.setAttribute("aria-modal","true");sh.setAttribute("aria-labelledby","req-title");sh.setAttribute("aria-describedby","req-lead");
+ var form=$("req-form");form.addEventListener("submit",sendReq);form.addEventListener("input",function(e){if($(e.target.id+"_err")){reqMark(e.target.id,"");$("req-error").textContent=""}});
+ m.classList.add("on","req-open");reqKeyboard();sh.scrollTop=0;sh.focus({preventScroll:true});
+}
+function reqMark(id,msg){$(id+"_err").textContent=msg;if(msg)$(id).setAttribute("aria-invalid","true");else $(id).removeAttribute("aria-invalid")}
+function reqResult(icon,title,lead,actions){var sh=$("sheet");sh.innerHTML=reqHeading(icon,title,lead)+'<div class="req-actions">'+actions+'</div>';sh.scrollTop=0;sh.focus({preventScroll:true})}
+function sendReq(ev){
+ ev.preventDefault();var form=ev.currentTarget,bt=form.querySelector('button[type="submit"]'),er=$("req-error");if(bt.disabled)return;
+ var nm=val("r_name"),lk=channelLink(val("r_link")),ct=val("r_ct");
+ var errors={r_name:!nm?"Укажите название канала.":nm.length>160?"Не более 160 символов.":"",r_link:lk?"":"Введите ссылку вида t.me/… или max.ru/…",r_ct:/^@[A-Za-z0-9_]{5,32}$/.test(ct)?"":"Введите Telegram-логин с @, например @username."};
+ var first="";Object.keys(errors).forEach(function(id){reqMark(id,errors[id]);if(!first&&errors[id])first=id});if(first){$(first).focus();return}
+ var hello="Здравствуйте! Хочу добавить канал в каталог.",details=["Название: "+nm,"Ссылка: "+lk,"Контакт: "+ct].join("\n"),body=hello+"\n\n"+details;
+ if(API_URL){
+  bt.disabled=true;bt.querySelector("span").textContent="Отправляем…";er.textContent="";
+  sendRemote("request",details+clientLine()).then(function(){if($("req-form")===form&&$("md").classList.contains("req-open"))reqResult("done","Заявка отправлена","Мы проверим данные и свяжемся с вами в Telegram.",'<button class="b fill req-send" type="button" data-c="1">Готово</button>')}).catch(function(){if($("req-form")!==form)return;bt.disabled=false;bt.querySelector("span").textContent="Отправить заявку";er.textContent="Не удалось подтвердить отправку. Попробуйте позже."});return;
+ }
+ var telegram="https://t.me/agent_gr?text="+encodeURIComponent(body),mail="mailto:gr.team@mail.ru?subject="+encodeURIComponent("Заявка на добавление канала")+"&body="+encodeURIComponent(body);
+ reqResult("send","Заявка готова","Откройте Telegram и нажмите «Отправить» в чате. Данные канала уже в сообщении.",'<a class="wlb req-send" href="'+esc(telegram)+'" target="_blank" rel="noopener noreferrer" data-req-tg>'+reqIcon(reqIcons.send)+'Открыть Telegram</a><a class="req-alt" href="'+esc(mail)+'">Отправить по почте</a>');
 }
 $("plus").onclick=openReq;
-$("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){if(API_URL&&hasTgUser()){ev.preventDefault();var bt=t,old=bt.textContent;bt.textContent="Отправляем…";
+$("md").addEventListener("keydown",function(ev){
+ if(!this.classList.contains("req-open"))return;
+ if(ev.key==="Escape"){ev.preventDefault();reqClose();return}
+ if(ev.key!=="Tab")return;
+ var sh=$("sheet"),els=sh.querySelectorAll('button:not(:disabled),input:not(:disabled),a[href]'),first=els[0],last=els[els.length-1],active=document.activeElement;
+ if(ev.shiftKey&&(active===first||active===sh)){ev.preventDefault();last.focus()}else if(!ev.shiftKey&&active===last){ev.preventDefault();first.focus()}
+});
+$("md").onclick=function(ev){var t=ev.target;
+ if(t.id==="md"||t.closest("[data-c]")){if(this.classList.contains("req-open"))reqClose();else this.classList.remove("on")}
+ else if(t.closest("[data-req-tg]")){var a=t.closest("[data-req-tg]"),tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.initData&&tg.openTelegramLink){ev.preventDefault();tg.openTelegramLink(a.href)}}
+ else if(t.dataset.g){this.classList.remove("on");setTab("prof")}
+ else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){if(API_URL&&hasTgUser()){ev.preventDefault();var bt=t,old=bt.textContent;bt.textContent="Отправляем…";
   sendRemote("order",lastOrder).then(function(){$("sheet").innerHTML='<div style="text-align:center;padding:20px 0"><b style="font-size:18px">Заказ отправлен</b><div class="sub" style="margin:8px 0 16px">Менеджер свяжется с вами в Telegram в ближайшее время</div><button class="b fill" data-c="1" style="width:100%">Готово</button></div>';sel={};render()}).catch(function(){bt.textContent=old;var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.openTelegramLink)tg.openTelegramLink(bt.href);else window.open(bt.href,"_blank")})}
-  else{var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.initData&&tg.openTelegramLink){ev.preventDefault();tg.openTelegramLink(t.href)}}}else if(t.dataset.r)sendReq(t)};
+  else{var tg=window.Telegram&&window.Telegram.WebApp;if(tg&&tg.initData&&tg.openTelegramLink){ev.preventDefault();tg.openTelegramLink(t.href)}}}};
 var G1='<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',G2='<circle cx="12" cy="12" r="9"/><path d="M12 7v10M7 12h10"/>',G3='<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>';
 var BN=[
 {tag:"Реклама",t:"Разместим вашу рекламу в Telegram",s:"GR team · напишите нам",a:"mail",g:G1},
