@@ -36,7 +36,9 @@ export default {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: env.CHAT_ID, text: head + "\n\n" + text, disable_web_page_preview: true }),
     });
-    return reply({ ok: r.ok }, r.ok ? 200 : 502, cors);
+    if (r.ok) return reply({ ok: true }, 200, cors);
+    const j = await r.json().catch(() => ({}));
+    return reply({ ok: false, error: "telegram", detail: j.description || ("HTTP " + r.status) }, 502, cors);
   },
 };
 
