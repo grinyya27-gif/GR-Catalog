@@ -397,6 +397,9 @@ textarea.in{resize:vertical;font-family:inherit;min-height:96px}
 .stk{display:flex}
 .stk .ava{width:26px;height:26px;font-size:10px;margin-left:-8px;overflow:hidden;background:#111;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.92)}
 .stk .ava:first-child{margin-left:0}
+html,body{overflow-x:hidden;max-width:100%}
+#v-main{touch-action:pan-y;overscroll-behavior-x:none}
+.hs{touch-action:pan-x pan-y;overscroll-behavior-x:contain;scroll-padding:0 16px}
 </style>
 </head>
 <body>
@@ -417,7 +420,7 @@ textarea.in{resize:vertical;font-family:inherit;min-height:96px}
       <option value="er">По ER</option>
     </select>
   </div>
-  <div id="pks" class="chips" style="display:none"></div>
+  <div id="pks" style="display:none"></div>
   <div id="lst"><div class="bar"><h2 id="h2t">Выберите каналы</h2></div>
   <input type="search" id="q" placeholder="Поиск по названию…" style="margin:0 0 12px">
   <div class="sub">Всего: <b id="cnt" style="color:var(--fg)">0</b></div>
