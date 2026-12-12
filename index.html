@@ -358,6 +358,12 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
 .in.bad{border-color:#ff6b6b!important}
 .rq .lk{font-weight:700;margin-bottom:2px}
 textarea.in{resize:vertical;font-family:inherit;min-height:96px}
+.atabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.atabs button{padding:11px 8px;border-radius:14px;border:1.5px solid var(--line);background:var(--glass);color:var(--fg);font:inherit;font-weight:700;font-size:13px}
+.atabs button.on{background:var(--fg);color:var(--inv);border-color:var(--fg)}
+.asecs>.asec{display:none}
+.asecs[data-open="add"]>.asec[data-s="add"],.asecs[data-open="db"]>.asec[data-s="db"],.asecs[data-open="reqs"]>.asec[data-s="reqs"],.asecs[data-open="bc"]>.asec[data-s="bc"]{display:block}
+.asec .bar:first-child{margin-top:14px}
 </style>
 </head>
 <body>
@@ -493,7 +499,7 @@ function fld(id,ph,v){return'<input class="in" id="'+id+'" placeholder="'+ph+'" 
 function sha(p){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(p)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return("0"+x.toString(16)).slice(-2)}).join("")})}
 function drawProf(){
  var k=Object.keys(sel).filter(function(i){return sel[i]}).length,e=editId?D.filter(function(d){return d.id===editId})[0]:null,h,who=admin?"admin":(me||tgn);
- h='<div class="ava" style="width:96px;height:96px;margin:0 auto"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div><h2 style="margin:14px 0 4px">'+esc(who)+'</h2><div class="sub">'+(admin?'Администратор · ':'')+'Выбрано каналов: '+k+'</div><div class="al">';
+ h=admin?'<div class="al">':'<div class="ava" style="width:96px;height:96px;margin:0 auto"><svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div><h2 style="margin:14px 0 4px">'+esc(who)+'</h2><div class="sub">'+(admin?'Администратор · ':'')+'Выбрано каналов: '+k+'</div><div class="al">';
  if(!admin&&authMode==="resume"){
   h+='<div class="bar"><h2>Вход администратора</h2></div><div class="sub" role="status">Восстанавливаем сохранённый вход…</div>';
  }else if(!admin&&authMode==="admin"){
@@ -505,14 +511,14 @@ function drawProf(){
   h+='<div class="btns" style="margin-top:22px"><button class="b fill" data-a="addreq">+ Добавить канал</button></div><div class="sub" style="margin-top:10px">Отправьте свой канал на модерацию</div><div class="btns"><button class="b" data-a="logout">Выйти из аккаунта</button></div>';
  }else{
   e=e||(reqDraft?{link:reqDraft.link,p:reqDraft.p,pf:/^https:[/][/]max[.]ru/.test(reqDraft.link)?'max':'tg'}:{});var p=e.p||[];
-  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
-  '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':reqDraft?'Проверка заявки':'Новый канал')+'</div>'+(reqDraft?'<div class="sub" style="margin-top:6px">'+reqInfo(reqDraft)+'</div>':'')+
+  h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
+  tabsHtml()+'<div class="asecs" data-open="'+admSec+'"><div class="asec" data-s="add"><div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':reqDraft?'Проверка заявки':'Новый канал')+'</div>'+(reqDraft?'<div class="sub" style="margin-top:6px">'+reqInfo(reqDraft)+'</div>':'')+
   avBlock(e)+fld("a_name","Название канала",e.name)+'<select class="in" id="a_pf" aria-label="Платформа"><option value="tg"'+(e.pf!=="max"?" selected":"")+'>Telegram</option><option value="max"'+(e.pf==="max"?" selected":"")+'>MAX</option></select>'+fld("a_link","Ссылка на канал (t.me/… или max.ru/…)",e.link)+(editId?'':'<div id="a_lookup" class="sub" role="status" style="margin-top:5px"></div><button id="a_lookup_retry" class="sm" type="button" style="margin-top:5px" hidden>Повторить поиск в Telegram</button>')+categoryField(e)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
   fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+'<label class="ck"><input type="checkbox" id="a_top"'+(e.top?' checked':'')+'> Топ-предложение (с огоньком)</label><label class="ck"><input type="checkbox" id="a_new"'+(e.isNew?' checked':'')+'> Плашка «Новый»</label>'+fld("a_desc","Описание канала (необязательно)",e.desc)+
   '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':reqDraft?'Одобрить и добавить':'Добавить канал')+'</button>'+(editId||reqDraft?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
-  '<div id="a_channels">'+channelAdminHtml()+'</div><div id="a_reqs">'+reqAdminHtml()+'</div><div id="a_bc">'+bcHtml()+'</div>';
+  '</div><div class="asec" data-s="db"><div id="a_channels">'+channelAdminHtml()+'</div></div><div class="asec" data-s="reqs"><div id="a_reqs">'+reqAdminHtml()+'</div></div><div class="asec" data-s="bc"><div id="a_bc">'+bcHtml()+'</div></div></div>';
  }
- $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+(canNotif()?'<div class="btns" style="margin-top:24px"><button class="b" data-a="notif">'+(notifOn()?'🔔 Новости каталога включены':'🔔 Получать новости каталога')+'</button></div>':'')+'<div class="btns" style="margin-top:12px"><button class="b" data-a="mail">Написать в gr agency</button></div>';if(admin&&API_URL&&!reqLoaded&&!reqLoading)loadRequests();if(admin&&API_URL&&!SUB&&!subLoading)loadSubs();if(admin&&reqDraft)setTimeout(kickLookup,80)}
+ $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'';if(admin&&API_URL&&!reqLoaded&&!reqLoading)loadRequests();if(admin&&API_URL&&!SUB&&!subLoading)loadSubs();if(admin&&reqDraft)setTimeout(kickLookup,80)}
 function channelAdminHtml(){var row=function(d){return'<div><div class="ar"><div class="ar-info"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div><div class="sub">Подписчиков: '+n(d.subs)+'</div></div></div><div class="ar-actions"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'+(typeof subscriberRefreshHtml==="function"?subscriberRefreshHtml(d):"")+'</div>'},tg=D.filter(function(d){return d.pf!=="max"}),mx=D.filter(function(d){return d.pf==="max"}),em='<div class="sub">Пока нет каналов</div>',
  btn=function(k,t,c){var on=admOpen===k;return'<button class="chb'+(on?' on':'')+'" data-a="chp" data-pf="'+k+'" aria-expanded="'+on+'"><span>'+t+'</span><b>'+(loaded?c:"—")+'</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'},
  list=function(a){return'<div class="chl2">'+(a.map(row).join("")||em)+'</div>'};
@@ -562,17 +568,18 @@ $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)retur
  else if(a==="chp"){admOpen=admOpen===b.dataset.pf?null:b.dataset.pf;$("a_channels").innerHTML=channelAdminHtml()}
  else if(a==="reg")reg();
  else if(a==="addreq")openReq();
+ else if(a==="asec"){admSec=b.dataset.s;var cc=document.querySelector(".asecs");if(cc)cc.dataset.open=admSec;document.querySelectorAll(".atabs button").forEach(function(x){x.classList.toggle("on",x.dataset.s===admSec)})}
  else if(a==="notif")enableNotif();
  else if(a==="mail")location.href="mailto:gr.team@mail.ru";
  else if(!admin||busy)return;
- else if(a==="edit"){editId=b.dataset.i;reqDraft=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}
+ else if(a==="edit"){admSec="add";editId=b.dataset.i;reqDraft=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}
  else if(a==="cancel"){editId=null;reqDraft=null;avTmp=undefined;drawProf()}
  else if(a==="save")saveCh();
  else if(a==="refresh_subs"&&typeof refreshSubscribers==="function")refreshSubscribers(b.dataset.i);
  else if(a==="del"){var id=b.dataset.i;if(delArm===id){
   changeCatalog(function(rows){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канала уже нет в общем каталоге.");rows.splice(i,1)},"Канал удалён из общего каталога",function(){delArm=null;delete sel[id];if(editId===id){editId=null;avTmp=undefined}})
  }else{delArm=id;$("a_channels").innerHTML=channelAdminHtml()}}
- else if(a==="req_ok"){var r0=REQS.find(function(x){return x.id===b.dataset.i});if(r0){reqDraft=Object.assign({},r0);editId=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}}
+ else if(a==="req_ok"){var r0=REQS.find(function(x){return x.id===b.dataset.i});if(r0){admSec="add";reqDraft=Object.assign({},r0);editId=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}}
  else if(a==="req_no"){var rid=b.dataset.i;if(reqArm===rid){reqArm=null;delReq(rid)}else{reqArm=rid;paintReqs()}}
  else if(a==="bc_test"||a==="bc_send"||a==="bc_setup")bcDo(a);
  else if(a==="req_refresh"){reqLoaded=false;loadRequests()}
@@ -612,7 +619,7 @@ function sendReq(){
  sendRaw({kind:"request",link:lk,contact:ct,p:ps,initData:init}).then(reqDone).catch(function(e){bt.disabled=false;bt.textContent="Отправить заявку";$("re").textContent="Не удалось отправить: "+why(e.message)})}
 $("md").addEventListener("input",function(e){var t=e.target;if(t.classList&&t.classList.contains("in")){t.classList.remove("bad");var x=$("e_"+t.id);if(x)x.textContent=""}});
 var REQS=[],reqLoading=false,reqLoaded=false,reqErr="",reqDraft=null,reqArm=null;
-function paintReqs(){var x=$("a_reqs");if(x)x.innerHTML=reqAdminHtml()}
+function paintReqs(){var x=$("a_reqs");if(x)x.innerHTML=reqAdminHtml();var t=$("st_reqs");if(t)t.textContent="Заявки"+(reqLoaded&&REQS.length?" ("+REQS.length+")":"")}
 function reqHeaders(json){var h={Authorization:"Bearer "+ownerKey};if(json)h["Content-Type"]="application/json";return h}
 function loadRequests(){if(!admin||!ownerKey||reqLoading||!API_URL)return;reqLoading=true;reqErr="";paintReqs();
  fetch(API_URL+"/requests",{headers:reqHeaders(),cache:"no-store"}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!j.ok)throw new Error(j.error||("HTTP "+r.status));REQS=j.items||[];reqLoaded=true})}).catch(function(e){reqErr=why(e.message)}).then(function(){reqLoading=false;paintReqs()})}
@@ -646,6 +653,8 @@ function notifOn(){try{return localStorage.getItem("gr_notif")==="1"}catch(e){re
 function canNotif(){try{var t=window.Telegram.WebApp;return!!(t.initData&&t.requestWriteAccess)}catch(e){return false}}
 function enableNotif(){var t=window.Telegram.WebApp;t.requestWriteAccess(function(ok){if(ok){try{localStorage.setItem("gr_notif","1")}catch(e){}sendRaw({kind:"hello",initData:t.initData}).catch(function(){})}if(tab==="prof")drawProf()})}
 (function(){try{var t=window.Telegram.WebApp;if(t&&t.initData&&!sessionStorage.getItem("gr_hello")){sessionStorage.setItem("gr_hello","1");sendRaw({kind:"hello",initData:t.initData}).catch(function(){})}}catch(e){}})();
+var admSec="add";
+function tabsHtml(){var t=[["reqs","Заявки"+(reqLoaded&&REQS.length?" ("+REQS.length+")":"")],["add","Добавить канал"],["bc","Рассылка"],["db","База каналов"]];return'<div class="atabs">'+t.map(function(x){return'<button data-a="asec" data-s="'+x[0]+'" id="st_'+x[0]+'" class="'+(admSec===x[0]?'on':'')+'">'+x[1]+'</button>'}).join("")+'</div>'}
 function kickLookup(){if(!reqDraft||reqDraft.kicked)return;var l=$("a_link");if(l&&!editId){reqDraft.kicked=true;l.dispatchEvent(new Event("input",{bubbles:true}))}}
 $("plus").onclick=openReq;
 $("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){if(API_URL&&hasTgUser()&&!t.dataset.fb){ev.preventDefault();var bt=t,old=bt.textContent;bt.textContent="Отправляем…";
