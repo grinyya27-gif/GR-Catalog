@@ -3,6 +3,7 @@
 const ALLOWED = ["https://grinyya27-gif.github.io"];
 const REPO = "grinyya27-gif/GR-Catalog";
 const LINK = /^https:\/\/(?:t\.me\/[A-Za-z0-9_+][A-Za-z0-9_+\/-]{2,253}|max\.ru\/[A-Za-z0-9_+][A-Za-z0-9_+\/.-]{1,253})$/;
+const APP_URL = "https://grinyya27-gif.github.io/GR-Catalog/";
 const hits = new Map();
 const authCache = new Map();
 
@@ -16,6 +17,7 @@ export default {
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Vary": "Origin",
     };
+    if (url.pathname === "/tg" && req.method === "POST") return await webhook(req, env);
     if (req.method === "OPTIONS") return new Response(null, { headers: cors });
     if (!ALLOWED.includes(origin)) return reply({ ok: false, error: "origin" }, 403, cors);
     try {
@@ -34,6 +36,13 @@ export default {
         if (!/^r[0-9a-z]{4,40}$/.test(String(b.id || ""))) return reply({ ok: false, error: "id" }, 400, cors);
         await env.REQS.delete("req:" + b.id);
         return reply({ ok: true }, 200, cors);
+      }
+      if (url.pathname.startsWith("/bc/")) {
+        if (!(await isOwner(req))) return reply({ ok: false, error: "auth" }, 401, cors);
+        if (!env.REQS || !env.BOT_TOKEN) return reply({ ok: false, error: "kv" }, 500, cors);
+        if (url.pathname === "/bc/status" && req.method === "GET") return await bcStatus(env, url, cors);
+        if (url.pathname === "/bc/setup" && req.method === "POST") return await bcSetup(env, url, cors);
+        if (url.pathname === "/bc/send" && req.method === "POST") return await bcSend(req, env, cors);
       }
       if (url.pathname === "/" && req.method === "POST") return await submit(req, env, cors);
       return reply({ ok: false, error: "not_found" }, 404, cors);
@@ -54,6 +63,12 @@ async function submit(req, env, cors) {
   let body;
   try { body = await req.json(); } catch { return reply({ ok: false, error: "json" }, 400, cors); }
   if (!env.BOT_TOKEN || !env.CHAT_ID) return reply({ ok: false, error: "config" }, 500, cors);
+
+  if (body.kind === "hello") {
+    const u = await verifyInit(String(body.initData || ""), env.BOT_TOKEN);
+    if (u && env.REQS) await saveUser(env, u.id, u);
+    return reply({ ok: true }, 200, cors);
+  }
 
   if (body.kind === "request") {
     const link = String(body.link || "").trim();
@@ -85,12 +100,99 @@ async function submit(req, env, cors) {
   return reply({ ok: false, error: "telegram", detail: j.description || "HTTP " + r.status }, 502, cors);
 }
 
-function tg(env, text) {
+function tg(env, text) { return tgSend(env, env.CHAT_ID, text); }
+
+function tgSend(env, chat, text, markup) {
+  const b = { chat_id: chat, text, disable_web_page_preview: true };
+  if (markup) b.reply_markup = markup;
   return fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/sendMessage", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ chat_id: env.CHAT_ID, text, disable_web_page_preview: true }),
+    body: JSON.stringify(b),
   });
+}
+
+const openBtn = () => ({ inline_keyboard: [[{ text: "Открыть каталог", web_app: { url: APP_URL } }]] });
+
+async function saveUser(env, id, u) {
+  const k = "user:" + id;
+  if (!(await env.REQS.get(k))) await env.REQS.put(k, JSON.stringify({ at: Date.now(), u: (u && u.username) || "" }));
+}
+
+async function webhook(req, env) {
+  if (!env.REQS || !env.BOT_TOKEN) return new Response("no", { status: 500 });
+  const secret = await env.REQS.get("cfg:secret");
+  if (!secret || req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) return new Response("forbidden", { status: 403 });
+  const upd = await req.json().catch(() => ({}));
+  const m = upd.message;
+  if (m && m.chat && m.chat.type === "private" && m.from && !m.from.is_bot) {
+    await saveUser(env, m.from.id, m.from);
+    if (String(m.text || "").startsWith("/start")) {
+      await tgSend(env, m.chat.id, "Привет! Это бот каталога gr agency. Здесь вы будете получать новости и обновления каталога.", openBtn());
+    }
+  }
+  const c = upd.my_chat_member;
+  if (c && c.chat && c.chat.type === "private" && c.new_chat_member) {
+    if (["kicked", "left"].includes(c.new_chat_member.status)) await env.REQS.delete("user:" + c.chat.id);
+    else await saveUser(env, c.chat.id, c.from);
+  }
+  return new Response("ok");
+}
+
+async function countUsers(env) {
+  let n = 0, cursor;
+  for (let i = 0; i < 5; i++) {
+    const l = await env.REQS.list({ prefix: "user:", limit: 1000, cursor });
+    n += l.keys.length;
+    if (l.list_complete) return n;
+    cursor = l.cursor;
+  }
+  return n;
+}
+
+async function bcStatus(env, url, cors) {
+  const users = await countUsers(env);
+  let webhookOk = false;
+  try {
+    const r = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/getWebhookInfo");
+    const j = await r.json();
+    webhookOk = !!(j.result && j.result.url === url.origin + "/tg");
+  } catch {}
+  return reply({ ok: true, users, webhook: webhookOk }, 200, cors);
+}
+
+async function bcSetup(env, url, cors) {
+  const secret = crypto.randomUUID().replace(/-/g, "");
+  await env.REQS.put("cfg:secret", secret);
+  const r = await fetch("https://api.telegram.org/bot" + env.BOT_TOKEN + "/setWebhook", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url: url.origin + "/tg", secret_token: secret, allowed_updates: ["message", "my_chat_member"] }),
+  });
+  const j = await r.json().catch(() => ({}));
+  return reply({ ok: !!j.ok, detail: j.description || "" }, j.ok ? 200 : 502, cors);
+}
+
+async function bcSend(req, env, cors) {
+  const b = await req.json().catch(() => ({}));
+  const text = String(b.text || "").trim();
+  if (!text || text.length > 3500) return reply({ ok: false, error: "text" }, 400, cors);
+  const markup = b.button ? openBtn() : undefined;
+  if (b.test) {
+    const r = await tgSend(env, env.CHAT_ID, text, markup);
+    const j = r.ok ? {} : await r.json().catch(() => ({}));
+    return reply({ ok: r.ok, sent: r.ok ? 1 : 0, failed: r.ok ? 0 : 1, removed: 0, cursor: "", detail: j.description || "" }, 200, cors);
+  }
+  const l = await env.REQS.list({ prefix: "user:", limit: 25, cursor: b.cursor || undefined });
+  let sent = 0, failed = 0, removed = 0;
+  for (const k of l.keys) {
+    const r = await tgSend(env, k.name.slice(5), text, markup);
+    if (r.ok) { sent++; continue; }
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 403 || /chat not found/i.test(j.description || "")) { await env.REQS.delete(k.name); removed++; }
+    else failed++;
+  }
+  return reply({ ok: true, sent, failed, removed, cursor: l.list_complete ? "" : l.cursor }, 200, cors);
 }
 
 async function verifyInit(initData, token) {
