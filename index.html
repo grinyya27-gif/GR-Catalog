@@ -353,6 +353,10 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
 .sim b{display:block;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sim small{color:var(--mut);font-size:11px}
 .sim .sp{flex:none;font-size:13px;overflow:visible}
+.ferr{color:#ff6b6b;font-size:12px;margin:4px 2px 0;line-height:1.3}
+.ferr:empty{display:none}
+.in.bad{border-color:#ff6b6b!important}
+.rq .lk{font-weight:700;margin-bottom:2px}
 </style>
 </head>
 <body>
@@ -499,15 +503,15 @@ function drawProf(){
  }else if(!admin){
   h+='<div class="btns" style="margin-top:22px"><button class="b fill" data-a="addreq">+ Добавить канал</button></div><div class="sub" style="margin-top:10px">Отправьте свой канал на модерацию</div><div class="btns"><button class="b" data-a="logout">Выйти из аккаунта</button></div>';
  }else{
-  e=e||{};var p=e.p||[];
+  e=e||(reqDraft?{link:reqDraft.link,p:reqDraft.p,pf:/^https:[/][/]max[.]ru/.test(reqDraft.link)?'max':'tg'}:{});var p=e.p||[];
   h+='<div style="display:flex;justify-content:space-between;align-items:center;margin-top:22px"><b>Админ-панель</b><button class="sm" data-a="logout">Выйти</button></div>'+'<div id="a_notice" class="sub" role="status" style="margin-top:8px">'+esc(amsg)+'</div>'+
-  '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':'Новый канал')+'</div>'+
+  '<div class="cat" style="margin-top:14px">'+(editId?'Редактирование канала':reqDraft?'Проверка заявки':'Новый канал')+'</div>'+(reqDraft?'<div class="sub" style="margin-top:6px">'+reqInfo(reqDraft)+'</div>':'')+
   avBlock(e)+fld("a_name","Название канала",e.name)+'<select class="in" id="a_pf" aria-label="Платформа"><option value="tg"'+(e.pf!=="max"?" selected":"")+'>Telegram</option><option value="max"'+(e.pf==="max"?" selected":"")+'>MAX</option></select>'+fld("a_link","Ссылка на канал (t.me/… или max.ru/…)",e.link)+(editId?'':'<div id="a_lookup" class="sub" role="status" style="margin-top:5px"></div><button id="a_lookup_retry" class="sm" type="button" style="margin-top:5px" hidden>Повторить поиск в Telegram</button>')+categoryField(e)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
   fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+'<label class="ck"><input type="checkbox" id="a_top"'+(e.top?' checked':'')+'> Топ-предложение (с огоньком)</label><label class="ck"><input type="checkbox" id="a_new"'+(e.isNew?' checked':'')+'> Плашка «Новый»</label>'+fld("a_desc","Описание канала (необязательно)",e.desc)+
-  '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':'Добавить канал')+'</button>'+(editId?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
-  '<div id="a_channels">'+channelAdminHtml()+'</div>';
+  '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':reqDraft?'Одобрить и добавить':'Добавить канал')+'</button>'+(editId||reqDraft?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
+  '<div id="a_channels">'+channelAdminHtml()+'</div><div id="a_reqs">'+reqAdminHtml()+'</div>';
  }
- $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>'}
+ $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>';if(admin&&API_URL&&!reqLoaded&&!reqLoading)loadRequests();if(admin&&reqDraft)setTimeout(kickLookup,80)}
 function channelAdminHtml(){var row=function(d){return'<div><div class="ar"><div class="ar-info"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div><div class="sub">Подписчиков: '+n(d.subs)+'</div></div></div><div class="ar-actions"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'+(typeof subscriberRefreshHtml==="function"?subscriberRefreshHtml(d):"")+'</div>'},tg=D.filter(function(d){return d.pf!=="max"}),mx=D.filter(function(d){return d.pf==="max"}),em='<div class="sub">Пока нет каналов</div>',
  btn=function(k,t,c){var on=admOpen===k;return'<button class="chb'+(on?' on':'')+'" data-a="chp" data-pf="'+k+'" aria-expanded="'+on+'"><span>'+t+'</span><b>'+(loaded?c:"—")+'</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'},
  list=function(a){return'<div class="chl2">'+(a.map(row).join("")||em)+'</div>'};
@@ -546,7 +550,7 @@ function saveCh(){
  changeCatalog(function(rows){
   if(id){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канал уже удалён. Обновите список.");rows[i]=Object.assign({id:id},o)}
   else rows.unshift(Object.assign({id:crypto.randomUUID()},o));
- }, id?"Изменения сохранены в общем каталоге":"Канал добавлен в общий каталог", function(){editId=null;avTmp=undefined});
+ }, id?"Изменения сохранены в общем каталоге":"Канал добавлен в общий каталог", function(){editId=null;avTmp=undefined;if(reqDraft){var rd=reqDraft.id;reqDraft=null;delReq(rd)}});
 }
 $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)return;var a=b.dataset.a;
  if(a==="login")login();
@@ -559,13 +563,16 @@ $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)retur
  else if(a==="addreq")openReq();
  else if(a==="mail")location.href="mailto:gr.team@mail.ru";
  else if(!admin||busy)return;
- else if(a==="edit"){editId=b.dataset.i;avTmp=undefined;drawProf();window.scrollTo(0,0)}
- else if(a==="cancel"){editId=null;avTmp=undefined;drawProf()}
+ else if(a==="edit"){editId=b.dataset.i;reqDraft=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}
+ else if(a==="cancel"){editId=null;reqDraft=null;avTmp=undefined;drawProf()}
  else if(a==="save")saveCh();
  else if(a==="refresh_subs"&&typeof refreshSubscribers==="function")refreshSubscribers(b.dataset.i);
  else if(a==="del"){var id=b.dataset.i;if(delArm===id){
   changeCatalog(function(rows){var i=rows.findIndex(function(d){return d.id===id});if(i===-1)throw new Error("Канала уже нет в общем каталоге.");rows.splice(i,1)},"Канал удалён из общего каталога",function(){delArm=null;delete sel[id];if(editId===id){editId=null;avTmp=undefined}})
  }else{delArm=id;$("a_channels").innerHTML=channelAdminHtml()}}
+ else if(a==="req_ok"){var r0=REQS.find(function(x){return x.id===b.dataset.i});if(r0){reqDraft=Object.assign({},r0);editId=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}}
+ else if(a==="req_no"){var rid=b.dataset.i;if(reqArm===rid){reqArm=null;delReq(rid)}else{reqArm=rid;paintReqs()}}
+ else if(a==="req_refresh"){reqLoaded=false;loadRequests()}
  else if(a==="avdel"){avTmp="";$("a_pv").innerHTML=avInner("",val("a_name"))}};
 function setTab(t){if(t==="pick"&&tab==="pick")pk=null;tab=t;$("cp").classList.remove("on");chId=null;document.body.classList.remove("cpo");
  document.querySelectorAll("nav button").forEach(function(b){var on=b.dataset.tab===t;b.classList.toggle("on",on);b.classList.remove("go");if(on){void b.offsetWidth;b.classList.add("go")}});
@@ -582,20 +589,40 @@ function drawPk(){var e=$("pks"),on=tab==="pick";
  if(!pk){$("h2t").textContent="Подборки";e.innerHTML='<div class="bar"><h2>Подборки</h2></div><div class="tiles">'+PK.map(function(k){var c=k[2](D.filter(function(d){return(d.pf==="max"?"max":"tg")===plat})).length;return'<button class="tile" data-k="'+k[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+k[3]+'</svg><span><b>'+k[1]+'</b><small>'+c+' '+pl(c)+'</small></span></button>'}).join("")+'</div>';}
  else{e.innerHTML='<button class="sm" data-k="" style="margin-top:14px">← Все подборки</button>';$("h2t").textContent=PK.filter(function(k){return k[0]===pk})[0][1]}}
 $("pks").onclick=function(ev){var b=ev.target.closest("[data-k]");if(!b)return;pk=b.dataset.k||null;$("q").value="";drawPk();render();window.scrollTo(0,0)};
+function rf(id,ph){return fld(id,ph,"")+'<div class="ferr" id="e_'+id+'"></div>'}
 function openReq(){
- $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd2"><span class="hi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>Добавить канал</b></div><button class="sm" data-c="1">Закрыть</button></div><div class="sub" style="margin-top:4px">Регистрация не нужна. Заявку можно отправить по почте</div>'+fld("r_link","Ссылка на канал (t.me/… или max.ru/…)","")+fld("r_p0","Цена 1/24, ₽","")+fld("r_p1","Цена 2/48, ₽","")+fld("r_p2","Цена 3/Месяц, ₽","")+fld("r_name","Название (необязательно)","")+fld("r_ct","Ваш контакт @username (необязательно)","")+'<div id="re" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-r="1">Подготовить письмо</button></div>';$("md").classList.add("on")}
+ $("sheet").innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><div class="hd2"><span class="hi"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><b>Добавить канал</b></div><button class="sm" data-c="1">Закрыть</button></div><div class="sub" style="margin-top:4px">Регистрация не нужна. Все поля обязательны, заявка уйдёт на модерацию</div>'+rf("r_link","Ссылка на канал (t.me/… или max.ru/…)")+rf("r_p0","Цена 1/24, ₽")+rf("r_p1","Цена 2/48, ₽")+rf("r_p2","Цена 3/Месяц, ₽")+rf("r_ct","Контакт для связи (@username)")+'<div id="re" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-r="1">Отправить заявку</button></div>';$("md").classList.add("on")}
+function reqDone(){$("sheet").innerHTML='<div style="text-align:center;padding:20px 0"><b style="font-size:18px">Заявка отправлена</b><div class="sub" style="margin:8px 0 16px">Администратор проверит её и добавит канал в каталог</div><button class="b fill" data-c="1" style="width:100%">Готово</button></div>'}
 function sendReq(){
- var lk=channelLink(val("r_link")),nm=val("r_name"),ct=val("r_ct"),er=$("re"),p=[0,1,2].map(function(i){return Math.round(num("r_p"+i))});
- if(!lk){er.textContent="Вставьте ссылку на канал вида t.me/… или max.ru/…";return}
- if(!p.every(function(x){return x>0&&x<=1e9})){er.textContent="Укажите цену для всех трёх форматов: 1/24, 2/48, 3/Месяц";return}
- if(ct&&!/^@[A-Za-z0-9_]{5,32}$/.test(ct)){er.textContent="Контакт должен начинаться с @, например @username";return}
- if(nm.length>160){er.textContent="Название не длиннее 160 символов";return}
- var body=["Заявка на добавление канала",/max[.]ru/.test(lk)?"Платформа: MAX":"Платформа: Telegram",nm,lk,"1/24: "+n(p[0])+" ₽","2/48: "+n(p[1])+" ₽","3/Месяц: "+n(p[2])+" ₽",ct].filter(Boolean).join("\n");
- if(API_URL){var bt=document.querySelector("#sheet [data-r]");if(bt){bt.disabled=true;bt.textContent="Отправляем…"}
-  sendRemote("request",body+clientLine()).then(function(){$("sheet").innerHTML='<div style="text-align:center;padding:20px 0"><b style="font-size:18px">Заявка отправлена</b><div class="sub" style="margin:8px 0 16px">Администратор проверит её и добавит канал в каталог</div><button class="b fill" data-c="1" style="width:100%">Готово</button></div>'}).catch(function(e){if(bt){bt.disabled=false;bt.textContent="Отправить заявку"}er.textContent="Не удалось отправить: "+why(e.message)});return}
- var to="mailto:gr.team@mail.ru?subject="+encodeURIComponent("Заявка на добавление канала")+"&body="+encodeURIComponent(body);
- $("sheet").innerHTML='<div style="text-align:center;padding:16px 0"><b style="font-size:18px">Письмо готово к отправке</b><div class="sub" style="margin:8px 0 16px">Откройте почтовое приложение и нажмите «Отправить». Администратор проверит заявку.</div><a class="wlb" style="background:var(--fg);color:var(--inv)" href="'+esc(to)+'">Открыть письмо</a><button class="sm" data-c="1" style="margin-top:8px">Закрыть</button></div>';
-}
+ var raw=val("r_link"),lk=channelLink(raw)||channelLink(raw.replace(/(t[.]me[/](?:s[/])?[A-Za-z][A-Za-z0-9_]{3,31})(?:[/][0-9]+)?[/]?[?#][^\s]*$/i,"$1")),ct=val("r_ct"),ps=[0,1,2].map(function(i){return Math.round(num("r_p"+i))}),bad=0,first=null;
+ document.querySelectorAll("#sheet .ferr").forEach(function(x){x.textContent=""});
+ document.querySelectorAll("#sheet .in.bad").forEach(function(x){x.classList.remove("bad")});
+ $("re").textContent="";
+ function chk(id,ok,msg){if(ok)return;var x=$("e_"+id);if(x)x.textContent=msg;$(id).classList.add("bad");bad++;if(!first)first=id}
+ chk("r_link",!!lk,raw?"Ссылка должна вести на t.me/… или max.ru/…":"Введите ссылку на канал");
+ ["r_p0","r_p1","r_p2"].forEach(function(id,i){chk(id,ps[i]>0&&ps[i]<=1e9,val(id)?"Введите цену числом, например 5000":"Введите цену за "+F[i])});
+ chk("r_ct",/^@[A-Za-z0-9_]{5,32}$/.test(ct),ct?"Контакт должен начинаться с @, например @username":"Введите контакт для связи (@username)");
+ if(bad){$(first).focus();return}
+ if(!API_URL){$("re").textContent="Отправка сейчас недоступна. Попробуйте позже";return}
+ var bt=document.querySelector("#sheet [data-r]");bt.disabled=true;bt.textContent="Отправляем…";
+ var init="";try{init=window.Telegram.WebApp.initData||""}catch(e){}
+ sendRaw({kind:"request",link:lk,contact:ct,p:ps,initData:init}).then(reqDone).catch(function(e){bt.disabled=false;bt.textContent="Отправить заявку";$("re").textContent="Не удалось отправить: "+why(e.message)})}
+$("md").addEventListener("input",function(e){var t=e.target;if(t.classList&&t.classList.contains("in")){t.classList.remove("bad");var x=$("e_"+t.id);if(x)x.textContent=""}});
+var REQS=[],reqLoading=false,reqLoaded=false,reqErr="",reqDraft=null,reqArm=null;
+function paintReqs(){var x=$("a_reqs");if(x)x.innerHTML=reqAdminHtml()}
+function reqHeaders(json){var h={Authorization:"Bearer "+ownerKey};if(json)h["Content-Type"]="application/json";return h}
+function loadRequests(){if(!admin||!ownerKey||reqLoading||!API_URL)return;reqLoading=true;reqErr="";paintReqs();
+ fetch(API_URL+"/requests",{headers:reqHeaders(),cache:"no-store"}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!j.ok)throw new Error(j.error||("HTTP "+r.status));REQS=j.items||[];reqLoaded=true})}).catch(function(e){reqErr=why(e.message)}).then(function(){reqLoading=false;paintReqs()})}
+function delReq(id){fetch(API_URL+"/requests/delete",{method:"POST",headers:reqHeaders(true),body:JSON.stringify({id:id})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!j.ok)throw new Error(j.error||("HTTP "+r.status));REQS=REQS.filter(function(x){return x.id!==id})})}).catch(function(e){reqErr=why(e.message)}).then(paintReqs)}
+function reqWho(r){var s=r.sender||{};return s.verified?(s.username?"@"+s.username:(s.name||"id "+s.id)):"не определён"}
+function reqInfo(r){return"Отправитель: "+esc(reqWho(r))+" · Контакт: "+esc(r.contact||"")}
+function reqAdminHtml(){var h='<div class="bar"><h2 style="font-size:16px">Заявки на модерацию'+(reqLoaded?' ('+REQS.length+')':'')+'</h2><button class="sm" data-a="req_refresh">'+(reqLoading?'Загрузка…':'Обновить')+'</button></div>';
+ if(reqErr)return h+'<div class="sub">'+esc(reqErr)+'</div>';
+ if(!reqLoaded)return h+'<div class="sub">'+(reqLoading?'Загружаем заявки…':'')+'</div>';
+ if(!REQS.length)return h+'<div class="sub">Новых заявок нет</div>';
+ return h+REQS.map(function(r){var p=r.p||[],d=new Date(r.at||0);
+  return'<div class="ar rq"><div class="ar-info" style="align-items:flex-start;min-width:0"><div style="min-width:0"><a class="lk" href="'+esc(r.link)+'" target="_blank" rel="noopener noreferrer">'+esc(String(r.link).replace(/^https:[/][/]/,""))+'</a><div class="sub">'+reqInfo(r)+'</div><div class="sub">1/24: '+n(p[0])+' ₽ · 2/48: '+n(p[1])+' ₽ · 3/мес: '+n(p[2])+' ₽</div><div class="sub">'+esc(d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))+'</div></div></div><div class="ar-actions"><button class="sm" data-a="req_ok" data-i="'+esc(r.id)+'">Проверить</button><button class="sm" data-a="req_no" data-i="'+esc(r.id)+'">'+(reqArm===r.id?'Точно?':'Отклонить')+'</button></div></div>'}).join("")}
+function kickLookup(){if(!reqDraft||reqDraft.kicked)return;var l=$("a_link");if(l&&!editId){reqDraft.kicked=true;l.dispatchEvent(new Event("input",{bubbles:true}))}}
 $("plus").onclick=openReq;
 $("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){if(API_URL&&hasTgUser()&&!t.dataset.fb){ev.preventDefault();var bt=t,old=bt.textContent;bt.textContent="Отправляем…";
   sendRemote("order",lastOrder).then(function(){$("sheet").innerHTML='<div style="text-align:center;padding:20px 0"><b style="font-size:18px">Заказ отправлен</b><div class="sub" style="margin:8px 0 16px">Менеджер свяжется с вами в Telegram в ближайшее время</div><button class="b fill" data-c="1" style="width:100%">Готово</button></div>';sel={};render()}).catch(function(e){bt.textContent="Открыть чат с менеджером";bt.dataset.fb="1";var m=document.getElementById("oe");if(!m){m=document.createElement("div");m.id="oe";m.className="sub";m.style.cssText="margin-top:10px;color:var(--fg);text-align:center";bt.insertAdjacentElement("afterend",m)}m.textContent="Не удалось отправить автоматически: "+why(e.message)+". Нажмите кнопку, чтобы написать менеджеру вручную."})}
@@ -677,8 +704,9 @@ function similarHtml(d){var ids=channelCategories(d),pm=d.pf==="max",lg=legacyCa
 var API_URL="https://gr-orders.grindan135.workers.dev";
 var lastOrder="";
 function hasTgUser(){try{return!!window.Telegram.WebApp.initDataUnsafe.user}catch(e){return false}}
-function why(m){m=String(m||"");if(/initiate|blocked|Forbidden/i.test(m))return"менеджер ещё не нажал Start у бота";if(/chat not found/i.test(m))return"неверный CHAT_ID в воркере";if(/Unauthorized|token/i.test(m))return"неверный BOT_TOKEN в воркере";if(m==="config")return"в воркере не заданы BOT_TOKEN и CHAT_ID";if(m==="origin")return"адрес сайта не разрешён в воркере";if(m==="rate")return"слишком много попыток, подождите минуту";if(m==="network")return"нет связи с воркером";return m||"неизвестная ошибка"}
-function sendRemote(kind,text){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:kind,text:text})}).catch(function(){throw new Error("network")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{r:r,j:j}})}).then(function(o){if(!o.j||!o.j.ok)throw new Error((o.j&&(o.j.detail||o.j.error))||("HTTP "+o.r.status));return o.j})}
+function why(m){m=String(m||"");if(/initiate|blocked|Forbidden/i.test(m))return"менеджер ещё не нажал Start у бота";if(/chat not found/i.test(m))return"неверный CHAT_ID в воркере";if(/Unauthorized|token/i.test(m))return"неверный BOT_TOKEN в воркере";if(m==="config")return"в воркере не заданы BOT_TOKEN и CHAT_ID";if(m==="origin")return"адрес сайта не разрешён в воркере";if(m==="rate")return"слишком много попыток, подождите минуту";if(m==="network")return"нет связи с воркером";if(m==="kv")return"хранилище заявок ещё не подключено";if(m==="bad_link")return"неверная ссылка на канал";if(m==="bad_contact")return"неверный контакт";if(m==="bad_price")return"неверные цены";if(m==="auth")return"нет прав: войдите как администратор заново";return m||"неизвестная ошибка"}
+function sendRemote(kind,text){return sendRaw({kind:kind,text:text})}
+function sendRaw(obj){return fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}).catch(function(){throw new Error("network")}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){return{r:r,j:j}})}).then(function(o){if(!o.j||!o.j.ok)throw new Error((o.j&&(o.j.detail||o.j.error))||("HTTP "+o.r.status));return o.j})}
 function clientLine(){try{var u=window.Telegram.WebApp.initDataUnsafe.user;if(u)return"\nКлиент: "+(u.username?"@"+u.username:(u.first_name||"")+" (id "+u.id+")")}catch(e){}return""}
 function openCh(id){var d=D.find(function(x){return x.id===id});if(!d)return;chId=id;
  var f=fmt[id]||0,p=$("cp"),st=p.scrollTop,lk=/^https:[/][/]/i.test(d.link||""),m=viewsCurve(d);
