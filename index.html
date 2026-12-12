@@ -357,6 +357,7 @@ nav button.go[data-tab="prof"] path{animation:bd .55s ease-out both}
 .ferr:empty{display:none}
 .in.bad{border-color:#ff6b6b!important}
 .rq .lk{font-weight:700;margin-bottom:2px}
+textarea.in{resize:vertical;font-family:inherit;min-height:96px}
 </style>
 </head>
 <body>
@@ -509,9 +510,9 @@ function drawProf(){
   avBlock(e)+fld("a_name","Название канала",e.name)+'<select class="in" id="a_pf" aria-label="Платформа"><option value="tg"'+(e.pf!=="max"?" selected":"")+'>Telegram</option><option value="max"'+(e.pf==="max"?" selected":"")+'>MAX</option></select>'+fld("a_link","Ссылка на канал (t.me/… или max.ru/…)",e.link)+(editId?'':'<div id="a_lookup" class="sub" role="status" style="margin-top:5px"></div><button id="a_lookup_retry" class="sm" type="button" style="margin-top:5px" hidden>Повторить поиск в Telegram</button>')+categoryField(e)+fld("a_subs","Подписчиков",e.subs)+fld("a_reach","Охват поста",e.reach)+fld("a_cpm","CPM, ₽ (необязательно)",e.cpm)+
   fld("a_p0","Цена 1/24, ₽",p[0])+fld("a_p1","Цена 2/48, ₽ (необязательно)",p[1])+fld("a_p2","Цена 3/Месяц, ₽ (необязательно)",p[2])+fld("a_hot","Скидка, % (горячее предложение)",e.hot||"")+'<label class="ck"><input type="checkbox" id="a_top"'+(e.top?' checked':'')+'> Топ-предложение (с огоньком)</label><label class="ck"><input type="checkbox" id="a_new"'+(e.isNew?' checked':'')+'> Плашка «Новый»</label>'+fld("a_desc","Описание канала (необязательно)",e.desc)+
   '<div id="a_msg" class="sub" style="margin-top:8px;color:var(--fg)"></div><div class="btns"><button class="b fill" data-a="save">'+(editId?'Сохранить':reqDraft?'Одобрить и добавить':'Добавить канал')+'</button>'+(editId||reqDraft?'<button class="b" data-a="cancel">Отмена</button>':'')+'</div>'+
-  '<div id="a_channels">'+channelAdminHtml()+'</div><div id="a_reqs">'+reqAdminHtml()+'</div>';
+  '<div id="a_channels">'+channelAdminHtml()+'</div><div id="a_reqs">'+reqAdminHtml()+'</div><div id="a_bc">'+bcHtml()+'</div>';
  }
- $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+'<div class="btns" style="margin-top:24px"><button class="b" data-a="mail">Написать в gr agency</button></div>';if(admin&&API_URL&&!reqLoaded&&!reqLoading)loadRequests();if(admin&&reqDraft)setTimeout(kickLookup,80)}
+ $("v-prof").innerHTML=h+'</div>'+(!admin&&authMode!=="admin"&&authMode!=="resume"?'<div class="btns"><button class="b" data-a="m_admin">Вход администратора</button></div>':'')+(canNotif()?'<div class="btns" style="margin-top:24px"><button class="b" data-a="notif">'+(notifOn()?'🔔 Новости каталога включены':'🔔 Получать новости каталога')+'</button></div>':'')+'<div class="btns" style="margin-top:12px"><button class="b" data-a="mail">Написать в gr agency</button></div>';if(admin&&API_URL&&!reqLoaded&&!reqLoading)loadRequests();if(admin&&API_URL&&!SUB&&!subLoading)loadSubs();if(admin&&reqDraft)setTimeout(kickLookup,80)}
 function channelAdminHtml(){var row=function(d){return'<div><div class="ar"><div class="ar-info"><div class="ava" style="width:38px;height:38px;font-size:14px;overflow:hidden;flex:none">'+avInner(d.av,d.name)+'</div><div><b>'+esc(d.name)+'</b><div class="sub">'+n(d.p[0])+' ₽'+(d.hot?' · −'+d.hot+'%':'')+'</div><div class="sub">Подписчиков: '+n(d.subs)+'</div></div></div><div class="ar-actions"><button class="sm" data-a="edit" data-i="'+esc(d.id)+'">Изменить</button><button class="sm" data-a="del" data-i="'+esc(d.id)+'">'+(delArm===d.id?'Точно?':'Удалить')+'</button></div></div>'+(typeof subscriberRefreshHtml==="function"?subscriberRefreshHtml(d):"")+'</div>'},tg=D.filter(function(d){return d.pf!=="max"}),mx=D.filter(function(d){return d.pf==="max"}),em='<div class="sub">Пока нет каналов</div>',
  btn=function(k,t,c){var on=admOpen===k;return'<button class="chb'+(on?' on':'')+'" data-a="chp" data-pf="'+k+'" aria-expanded="'+on+'"><span>'+t+'</span><b>'+(loaded?c:"—")+'</b><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>'},
  list=function(a){return'<div class="chl2">'+(a.map(row).join("")||em)+'</div>'};
@@ -561,6 +562,7 @@ $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)retur
  else if(a==="chp"){admOpen=admOpen===b.dataset.pf?null:b.dataset.pf;$("a_channels").innerHTML=channelAdminHtml()}
  else if(a==="reg")reg();
  else if(a==="addreq")openReq();
+ else if(a==="notif")enableNotif();
  else if(a==="mail")location.href="mailto:gr.team@mail.ru";
  else if(!admin||busy)return;
  else if(a==="edit"){editId=b.dataset.i;reqDraft=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}
@@ -572,6 +574,7 @@ $("v-prof").onclick=function(ev){var b=ev.target.closest("[data-a]");if(!b)retur
  }else{delArm=id;$("a_channels").innerHTML=channelAdminHtml()}}
  else if(a==="req_ok"){var r0=REQS.find(function(x){return x.id===b.dataset.i});if(r0){reqDraft=Object.assign({},r0);editId=null;avTmp=undefined;drawProf();window.scrollTo(0,0)}}
  else if(a==="req_no"){var rid=b.dataset.i;if(reqArm===rid){reqArm=null;delReq(rid)}else{reqArm=rid;paintReqs()}}
+ else if(a==="bc_test"||a==="bc_send"||a==="bc_setup")bcDo(a);
  else if(a==="req_refresh"){reqLoaded=false;loadRequests()}
  else if(a==="avdel"){avTmp="";$("a_pv").innerHTML=avInner("",val("a_name"))}};
 function setTab(t){if(t==="pick"&&tab==="pick")pk=null;tab=t;$("cp").classList.remove("on");chId=null;document.body.classList.remove("cpo");
@@ -622,6 +625,27 @@ function reqAdminHtml(){var h='<div class="bar"><h2 style="font-size:16px">За�
  if(!REQS.length)return h+'<div class="sub">Новых заявок нет</div>';
  return h+REQS.map(function(r){var p=r.p||[],d=new Date(r.at||0);
   return'<div class="ar rq"><div class="ar-info" style="align-items:flex-start;min-width:0"><div style="min-width:0"><a class="lk" href="'+esc(r.link)+'" target="_blank" rel="noopener noreferrer">'+esc(String(r.link).replace(/^https:[/][/]/,""))+'</a><div class="sub">'+reqInfo(r)+'</div><div class="sub">1/24: '+n(p[0])+' ₽ · 2/48: '+n(p[1])+' ₽ · 3/мес: '+n(p[2])+' ₽</div><div class="sub">'+esc(d.toLocaleString("ru-RU",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))+'</div></div></div><div class="ar-actions"><button class="sm" data-a="req_ok" data-i="'+esc(r.id)+'">Проверить</button><button class="sm" data-a="req_no" data-i="'+esc(r.id)+'">'+(reqArm===r.id?'Точно?':'Отклонить')+'</button></div></div>'}).join("")}
+var bcDraft="",bcBtn=true,bcBusy=false,bcMsg="",bcArm=false,SUB=null,subLoading=false;
+function bcSay(t){bcMsg=t;var x=$("bc_msg");if(x)x.textContent=t}
+function bcFetch(path,opts){opts=opts||{};opts.headers=reqHeaders(!!opts.body);return fetch(API_URL+path,opts).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!j.ok)throw new Error(j.detail||j.error||("HTTP "+r.status));return j})})}
+function loadSubs(){if(!admin||!ownerKey||!API_URL||subLoading)return;subLoading=true;bcFetch("/bc/status").then(function(j){SUB=j}).catch(function(e){SUB={err:why(e.message)}}).then(function(){subLoading=false;paintBc()})}
+function bcStat(){if(!SUB)return"Загружаем число подписчиков…";if(SUB.err)return"Не удалось получить данные: "+SUB.err;return"Подписчиков в списке рассылки: "+SUB.users+(SUB.webhook?"":". Сбор новых подписчиков не подключён")}
+function bcHtml(){return'<div class="bar"><h2 style="font-size:16px">Рассылка</h2></div><div class="sub">'+esc(bcStat())+'</div>'+(SUB&&!SUB.err&&!SUB.webhook?'<div class="btns"><button class="b" data-a="bc_setup">Подключить сбор подписчиков</button></div>':'')+'<textarea class="in" id="bc_text" rows="4" maxlength="1000" placeholder="Текст сообщения всем подписчикам бота">'+esc(bcDraft)+'</textarea><label class="ck"><input type="checkbox" id="bc_btn"'+(bcBtn?' checked':'')+'> Добавить кнопку «Открыть каталог»</label><div id="bc_msg" class="sub" style="margin-top:8px;color:var(--fg)">'+esc(bcMsg)+'</div><div class="btns"><button class="b" data-a="bc_test">Тест в чат менеджера</button><button class="b fill" data-a="bc_send">'+(bcArm?'Точно отправить всем?':'Отправить всем')+'</button></div>'}
+function paintBc(){var x=$("a_bc");if(!x)return;var t=$("bc_text");if(t)bcDraft=t.value;x.innerHTML=bcHtml()}
+function bcDo(a){if(bcBusy)return;var t=$("bc_text"),text=String(t?t.value:bcDraft).trim(),btn=!!($("bc_btn")&&$("bc_btn").checked);bcDraft=text;bcBtn=btn;
+ if(a==="bc_setup"){bcBusy=true;bcSay("Подключаем…");bcFetch("/bc/setup",{method:"POST",body:"{}"}).then(function(){SUB=null;bcSay("Сбор подписчиков подключён. Люди попадут в список, когда нажмут Start у бота или откроют приложение.");loadSubs()}).catch(function(e){bcSay("Не удалось подключить: "+why(e.message))}).then(function(){bcBusy=false});return}
+ if(!text){bcSay("Введите текст сообщения");return}
+ if(a==="bc_test"){bcBusy=true;bcSay("Отправляем тест…");bcFetch("/bc/send",{method:"POST",body:JSON.stringify({text:text,button:btn,test:true})}).then(function(){bcSay("Тест отправлен в чат менеджера")}).catch(function(e){bcSay("Не удалось отправить тест: "+why(e.message))}).then(function(){bcBusy=false});return}
+ if(!bcArm){bcArm=true;paintBc();bcSay("Сообщение получат все подписчики ("+(SUB&&SUB.users!=null?SUB.users:"?")+"). Нажмите ещё раз, чтобы отправить.");return}
+ bcArm=false;bcBusy=true;var sent=0,failed=0,removed=0;
+ function fin(m){bcBusy=false;bcSay(m);SUB=null;loadSubs()}
+ paintBc();bcSay("Отправляем…");
+ (function step(cursor){bcFetch("/bc/send",{method:"POST",body:JSON.stringify({text:text,button:btn,cursor:cursor})}).then(function(j){sent+=j.sent;failed+=j.failed;removed+=j.removed||0;var line="Доставлено: "+sent+(failed?", ошибок: "+failed:"")+(removed?", убрано из списка (не запускали бота): "+removed:"");if(j.cursor){bcSay("Отправляем… "+line);step(j.cursor)}else fin("Готово. "+line)}).catch(function(e){fin("Остановлено: "+why(e.message)+". Доставлено: "+sent)})})("")}
+$("v-prof").addEventListener("input",function(e){if(e.target.id==="bc_text"){bcDraft=e.target.value;if(bcArm){bcArm=false;var b=document.querySelector('[data-a="bc_send"]');if(b)b.textContent="Отправить всем"}}if(e.target.id==="bc_btn")bcBtn=e.target.checked});
+function notifOn(){try{return localStorage.getItem("gr_notif")==="1"}catch(e){return false}}
+function canNotif(){try{var t=window.Telegram.WebApp;return!!(t.initData&&t.requestWriteAccess)}catch(e){return false}}
+function enableNotif(){var t=window.Telegram.WebApp;t.requestWriteAccess(function(ok){if(ok){try{localStorage.setItem("gr_notif","1")}catch(e){}sendRaw({kind:"hello",initData:t.initData}).catch(function(){})}if(tab==="prof")drawProf()})}
+(function(){try{var t=window.Telegram.WebApp;if(t&&t.initData&&!sessionStorage.getItem("gr_hello")){sessionStorage.setItem("gr_hello","1");sendRaw({kind:"hello",initData:t.initData}).catch(function(){})}}catch(e){}})();
 function kickLookup(){if(!reqDraft||reqDraft.kicked)return;var l=$("a_link");if(l&&!editId){reqDraft.kicked=true;l.dispatchEvent(new Event("input",{bubbles:true}))}}
 $("plus").onclick=openReq;
 $("md").onclick=function(ev){var t=ev.target;if(t.id==="md"||t.dataset.c)$("md").classList.remove("on");else if(t.dataset.g){$("md").classList.remove("on");setTab("prof")}else if(t.dataset.rm!==undefined){sel[t.dataset.rm]=false;render();openCart()}else if(t.dataset.ord){if(API_URL&&hasTgUser()&&!t.dataset.fb){ev.preventDefault();var bt=t,old=bt.textContent;bt.textContent="Отправляем…";
