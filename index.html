@@ -408,6 +408,16 @@ html,body{overflow-x:hidden;max-width:100%}
 .cl-hot{background:linear-gradient(135deg,rgba(255,154,46,.32),rgba(255,77,0,.12)),var(--glass);border:1px solid rgba(255,122,26,.5);color:var(--fg);box-shadow:0 10px 30px rgba(255,106,0,.16)}
 .cl-hot .wm{stroke:#ff7a1a;opacity:.55}
 .cl-hot .go2{background:rgba(255,122,26,.92);color:#fff}
+.plat{padding:4px;gap:6px;border-radius:20px;background:var(--glass);border:1px solid var(--line);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.plat button{display:flex;align-items:center;justify-content:center;gap:8px;border-radius:16px}
+.plat button::before{content:"";width:8px;height:8px;border-radius:50%;flex:none;opacity:.75}
+.plat button[data-pf="tg"]::before{background:#2AABEE}
+.plat button[data-pf="max"]::before{background:#8F3FFF}
+.plat button[data-pf="tg"],.plat button[data-pf="max"]{background:transparent;border-color:transparent;color:var(--mut);box-shadow:none}
+.plat button.on[data-pf="tg"]{background:linear-gradient(135deg,rgba(42,171,238,.34),rgba(34,158,217,.08));border-color:rgba(42,171,238,.55);color:var(--fg);box-shadow:0 6px 20px rgba(42,171,238,.2)}
+.plat button.on[data-pf="max"]{background:linear-gradient(135deg,rgba(143,63,255,.38),rgba(91,53,224,.08));border-color:rgba(143,63,255,.55);color:var(--fg);box-shadow:0 6px 20px rgba(143,63,255,.22)}
+.plat button.on[data-pf="tg"]::before{opacity:1;box-shadow:0 0 9px #2AABEE}
+.plat button.on[data-pf="max"]::before{opacity:1;box-shadow:0 0 9px #8F3FFF}
 </style>
 </head>
 <body>
